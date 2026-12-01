@@ -38,6 +38,20 @@
 -keep class com.github.dart_lang.jni_flutter.** { *; }
 -dontwarn com.github.dart_lang.**
 
+# AndroidX Room & WorkManager (preserve reflection constructors under R8 Full Mode)
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    <init>();
+}
+-keep class * extends androidx.work.InputMerger {
+    <init>();
+}
+-keep class * implements androidx.startup.Initializer {
+    <init>();
+}
+
 # AndroidX warnings suppression (consumer rules handle required keeps)
 -dontwarn androidx.window.**
 -dontwarn androidx.datastore.**

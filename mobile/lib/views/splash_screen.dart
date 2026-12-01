@@ -146,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const Padding(
                     padding: EdgeInsets.only(bottom: 32),
                     child: Text(
-                      "v1.0.0",
+                      "v1.0.1",
                       style: TextStyle(
                         fontSize: 11,
                         letterSpacing: 0.5,

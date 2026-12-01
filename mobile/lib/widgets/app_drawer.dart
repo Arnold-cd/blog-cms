@@ -226,7 +226,7 @@ class AppDrawer extends ConsumerWidget {
                   icon: Icons.info_outline_rounded,
                   activeIcon: Icons.info_rounded,
                   title: "About SLLK",
-                  subtitle: "Version 1.0.0 • Public Cultural Archive",
+                  subtitle: "Version 1.0.1 • Public Cultural Archive",
                   isSelected: false,
                   isDark: isDark,
                   onTap: () {
@@ -858,7 +858,7 @@ class AppDrawer extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                "Version 1.0.0",
+                "Version 1.0.1",
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

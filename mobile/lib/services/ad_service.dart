@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Centralized Google AdMob Service for SLLK
-/// Handles Banner, Interstitial, and Rewarded Video Ads with smart test fallback
+/// Handles Banner, Interstitial, and Rewarded Video Ads (test IDs in debug, live IDs in release)
 class AdService {
   AdService._();
   static final AdService instance = AdService._();
@@ -95,7 +95,7 @@ class AdService {
 
   bool get isInterstitialReady => false;
 
-  void loadInterstitialAd({bool useFallback = false}) {
+  void loadInterstitialAd() {
     // Interstitials disabled to prevent user disruption
   }
 
@@ -110,23 +110,19 @@ class AdService {
 
   bool get isRewardedAdReady => _rewardedAd != null;
 
-  void loadRewardedAd({bool useFallback = false}) {
+  void loadRewardedAd() {
     if (_isAdFree || _isRewardedLoading || _rewardedAd != null) return;
     _isRewardedLoading = true;
 
-    final adUnitId = kDebugMode || useFallback
-        ? testRewardedAdUnitId
-        : productionRewardedAdUnitId;
-
     RewardedAd.load(
-      adUnitId: adUnitId,
+      adUnitId: rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _rewardedAd = ad;
           _isRewardedLoading = false;
           debugPrint(
-              '[AdService] Rewarded ad loaded (${useFallback ? "Test Fallback" : "Live"}).');
+              '[AdService] Rewarded ad loaded (${kDebugMode ? "Debug Test" : "Live"}).');
         },
         onAdFailedToLoad: (error) {
           debugPrint(
@@ -134,19 +130,12 @@ class AdService {
           _rewardedAd = null;
           _isRewardedLoading = false;
 
-          // If production ad fails with No Fill (Code 3) or error, fallback to test ad so testers can earn pass
-          if (!useFallback && !kDebugMode) {
-            debugPrint(
-                '[AdService] Production rewarded ad unavailable. Falling back to test unit for testers...');
-            loadRewardedAd(useFallback: true);
-          } else {
-            // Auto-retry in 30 seconds
-            Future.delayed(const Duration(seconds: 30), () {
-              if (_rewardedAd == null) {
-                loadRewardedAd();
-              }
-            });
-          }
+          // Auto-retry in 30 seconds
+          Future.delayed(const Duration(seconds: 30), () {
+            if (_rewardedAd == null && !_isAdFree) {
+              loadRewardedAd();
+            }
+          });
         },
       ),
     );
@@ -198,7 +187,7 @@ class AdService {
   }
 }
 
-/// A clean Banner Ad Widget with automatic test fallback on error
+/// A clean Banner Ad Widget
 class BannerAdWidget extends StatefulWidget {
   final AdSize adSize;
   const BannerAdWidget({
@@ -220,14 +209,11 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     _loadAd();
   }
 
-  void _loadAd({bool useFallback = false}) {
+  void _loadAd() {
     if (AdService.instance.isAdFree) return;
-    final adUnitId = kDebugMode || useFallback
-        ? AdService.testBannerAdUnitId
-        : AdService.bannerAdUnitId;
 
     _bannerAd = BannerAd(
-      adUnitId: adUnitId,
+      adUnitId: AdService.bannerAdUnitId,
       size: widget.adSize,
       request: const AdRequest(),
       listener: BannerAdListener(
@@ -242,13 +228,11 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
           debugPrint(
               '[BannerAd] Failed to load (code ${error.code}): ${error.message}');
           ad.dispose();
+          _bannerAd = null;
           if (mounted) {
             setState(() {
               _isLoaded = false;
             });
-          }
-          if (!useFallback && !kDebugMode) {
-            _loadAd(useFallback: true);
           }
         },
       ),
