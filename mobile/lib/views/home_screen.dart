@@ -300,10 +300,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     : filteredPosts;
 
                 const int adInterval = 6;
-                final bool injectAds = !isAdFree && listPosts.length >= adInterval;
-                final int listCount = injectAds
-                    ? listPosts.length + (listPosts.length ~/ adInterval)
-                    : listPosts.length;
+                const int adCycle = adInterval + 1;
+                final bool injectAds = !isAdFree && listPosts.length > adInterval;
+                final int adCount =
+                    injectAds ? (listPosts.length - 1) ~/ adInterval : 0;
+                final int listCount = listPosts.length + adCount;
                 final int pinnedOffset = pinnedPosts.isNotEmpty ? 1 : 0;
                 final int headerOffset =
                     pinnedOffset + (showFeaturedCarousel ? 2 : 0);
@@ -439,8 +440,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                     final index = rawIndex - headerOffset;
 
-                    // Sponsored Ad insertion every 6th card (index 6, 12, 18...)
-                    if (injectAds && index > 0 && index % adInterval == 0) {
+                    // Sponsored Ad insertion after every 6 posts (index 6, 13, 20...)
+                    if (injectAds && index % adCycle == adInterval) {
                       return Container(
                         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
@@ -488,7 +489,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       );
                     }
 
-                    final dataIndex = injectAds ? index - (index ~/ adInterval) : index;
+                    final dataIndex = injectAds ? index - (index ~/ adCycle) : index;
                     if (dataIndex >= listPosts.length) return const SizedBox.shrink();
 
                     final post = listPosts[dataIndex];
