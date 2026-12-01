@@ -154,34 +154,6 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: isDark
-                            ? [const Color(0xFF6366F1), const Color(0xFF4F46E5)]
-                            : [
-                                const Color(0xFF4F46E5),
-                                const Color(0xFF4338CA)
-                              ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      MeeteiMayekService.convertUnicodeToPukokFont("ꯏ"),
-                      style: const TextStyle(
-                        fontFamily: "PukokEeyek",
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,29 +163,31 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
                             Text(
                               MeeteiMayekService.convertUnicodeToPukokFont(
                                   "ꯏꯌꯦꯛ"),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: "PukokEeyek",
                                 fontSize: 22,
                                 fontWeight: FontWeight.normal,
+                                color: AppTheme.textPrimary(isDark),
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            const Text(
+                            const SizedBox(width: 6),
+                            Text(
                               "Explorer",
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.5,
+                              style: AppTheme.serif(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.4,
+                                color: AppTheme.textPrimary(isDark),
                               ),
                             ),
                           ],
                         ),
+                        const SizedBox(height: 2),
                         Text(
-                          "Meetei Mayek Script Guide & Sandbox",
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 11,
-                            color: theme.textTheme.bodySmall?.color
-                                ?.withValues(alpha: 0.7),
+                          "Meetei Mayek script guide & sandbox",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary(isDark),
                           ),
                         ),
                       ],
@@ -224,17 +198,31 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
                       final isLifetimeAdFree =
                           ref.watch(monetizationProvider).isLifetimeAdFree;
                       if (isLifetimeAdFree) return const SizedBox.shrink();
-                      return IconButton(
-                        tooltip: "Free Ad-Free Pass (Watch Ad)",
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.all(6),
-                        constraints: const BoxConstraints(),
-                        icon: const Icon(
-                          Icons.stars_rounded,
-                          color: Color(0xFFF59E0B),
-                          size: 22,
+                      final gold = AppTheme.accent(isDark);
+                      return Tooltip(
+                        message: "Read Without Ads",
+                        child: Material(
+                          color: AppTheme.accentSurface(isDark),
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: gold.withValues(alpha: 0.25),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => MonetizationModal.show(context),
+                            child: SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: Icon(
+                                Icons.workspace_premium_outlined,
+                                color: gold,
+                                size: 19,
+                              ),
+                            ),
+                          ),
                         ),
-                        onPressed: () => MonetizationModal.show(context),
                       );
                     },
                   ),
@@ -242,65 +230,44 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
               ),
             ),
 
-            // Premium Segmented Tab Bar
+            // Editorial Tab Bar
             Container(
-              height: 44,
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.all(3.5),
+              height: 40,
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF141418)
-                    : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.06),
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppTheme.border(isDark),
+                    width: 0.8,
+                  ),
                 ),
               ),
               child: TabBar(
                 controller: _tabController,
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                overlayColor: WidgetStateProperty.all(Colors.transparent),
-                indicator: BoxDecoration(
-                  gradient: isDark
-                      ? const LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
-                  color: isDark ? null : Colors.white,
-                  borderRadius: BorderRadius.circular(10.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark
-                          ? const Color(0xFF6366F1).withValues(alpha: 0.35)
-                          : Colors.black.withValues(alpha: 0.08),
-                      blurRadius: isDark ? 8 : 4,
-                      offset: const Offset(0, 1.5),
-                    ),
-                  ],
-                ),
-                labelColor:
-                    isDark ? Colors.white : const Color(0xFF0F172A),
-                unselectedLabelColor: isDark
-                    ? const Color(0xFF94A3B8)
-                    : const Color(0xFF64748B),
-                labelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
-                ),
-                unselectedLabelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.2,
-                ),
-                labelPadding: const EdgeInsets.symmetric(horizontal: 14),
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
+                indicatorSize: TabBarIndicatorSize.label,
+                dividerColor: Colors.transparent,
+                overlayColor: WidgetStateProperty.all(Colors.transparent),
+                indicator: UnderlineTabIndicator(
+                  borderSide: BorderSide(
+                    color: AppTheme.accent(isDark),
+                    width: 2.2,
+                  ),
+                ),
+                labelColor: AppTheme.textPrimary(isDark),
+                unselectedLabelColor: AppTheme.textSecondary(isDark),
+                labelStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.1,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -0.1,
+                ),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 14),
                 tabs: const [
                   Tab(text: "Sandbox"),
                   Tab(text: "Puya"),
@@ -508,7 +475,7 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
                   color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                 ),
                 decoration: InputDecoration(
-                  hintText: "Type in English (e.g. Ei nangpu nungshii, kangleipak, sanamahi)...",
+                  hintText: "Type in English (e.g. Ei nangpu nungshii, kangleipak, sanamahee)...",
                   hintStyle: TextStyle(
                     fontSize: 13,
                     color: theme.textTheme.bodyMedium?.color
@@ -544,7 +511,7 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
               "nungaireebo",
               "Ei nangpu nungshii",
               "kangleipak",
-              "sanamahi",
+              "sanamahee",
               "wakoklon",
               "puya",
               "kmdwrige",

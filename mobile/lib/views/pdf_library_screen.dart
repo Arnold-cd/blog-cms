@@ -6,6 +6,7 @@ import "../models/pdf_document.dart";
 import "../providers/app_providers.dart";
 import "../providers/library_providers.dart";
 import "../providers/monetization_provider.dart";
+import "../theme/app_theme.dart";
 import "../widgets/monetization_modal.dart";
 import "pdf_viewer_screen.dart";
 
@@ -48,7 +49,7 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFFD97706),
+          color: AppTheme.accent(isDark),
           onRefresh: () async {
             await ref.read(libraryProvider.notifier).refresh(showLoadingIfEmpty: false);
           },
@@ -70,53 +71,32 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
                               IconButton(
                                 tooltip: "Open Navigation Menu",
                                 visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.only(right: 8),
+                                padding: const EdgeInsets.only(right: 10),
                                 constraints: const BoxConstraints(),
-                                icon: const Icon(Icons.notes_rounded, size: 24),
+                                icon: Icon(
+                                  Icons.notes_rounded,
+                                  size: 24,
+                                  color: AppTheme.textPrimary(isDark),
+                                ),
                                 onPressed: () => ref.read(mainScaffoldKeyProvider).currentState?.openDrawer(),
                               ),
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFFD97706), Color(0xFFB45309)],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFFD97706).withValues(alpha: 0.35),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.menu_book_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    "PDF Library",
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.5,
+                                  Text(
+                                    "Library",
+                                    style: AppTheme.serif(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.4,
+                                      color: AppTheme.textPrimary(isDark),
                                     ),
                                   ),
                                   Text(
-                                    "Manuscripts & E-Books",
+                                    "Manuscripts & e-books",
                                     style: TextStyle(
-                                      fontSize: 11,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      fontSize: 12,
+                                      color: AppTheme.textSecondary(isDark),
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -127,34 +107,58 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Free Ad-Free Pass / Rewarded Ad (Hidden for Lifetime Pro)
-                              if (!isLifetimeAdFree) ...[
-                                IconButton(
-                                  tooltip: "Free Ad-Free Pass (Watch Ad)",
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.all(6),
-                                  constraints: const BoxConstraints(),
-                                  icon: const Icon(
-                                    Icons.stars_rounded,
-                                    color: Color(0xFFF59E0B),
-                                    size: 22,
-                                  ),
-                                  onPressed: () => MonetizationModal.show(context),
+                              // Search toggle circle button
+                              Material(
+                                color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+                                shape: CircleBorder(
+                                  side: BorderSide(color: AppTheme.border(isDark), width: 0.8),
                                 ),
-                                const SizedBox(width: 4),
-                              ],
-                              // Search toggle button
-                              IconButton(
-                                icon: Icon(_isSearching ? Icons.close_rounded : Icons.search_rounded),
-                                onPressed: () {
-                                  setState(() {
-                                    _isSearching = !_isSearching;
-                                    if (!_isSearching) {
-                                      _clearSearch();
-                                    }
-                                  });
-                                },
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () {
+                                    setState(() {
+                                      _isSearching = !_isSearching;
+                                      if (!_isSearching) {
+                                        _clearSearch();
+                                      }
+                                    });
+                                  },
+                                  child: SizedBox(
+                                    width: 38,
+                                    height: 38,
+                                    child: Icon(
+                                      _isSearching ? Icons.close_rounded : Icons.search_rounded,
+                                      size: 19,
+                                      color: AppTheme.textPrimary(isDark),
+                                    ),
+                                  ),
+                                ),
                               ),
+                              if (!isLifetimeAdFree) ...[
+                                const SizedBox(width: 8),
+                                Material(
+                                  color: AppTheme.accentSurface(isDark),
+                                  shape: CircleBorder(
+                                    side: BorderSide(
+                                      color: AppTheme.accent(isDark).withValues(alpha: 0.25),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: InkWell(
+                                    customBorder: const CircleBorder(),
+                                    onTap: () => MonetizationModal.show(context),
+                                    child: SizedBox(
+                                      width: 38,
+                                      height: 38,
+                                      child: Icon(
+                                        Icons.workspace_premium_outlined,
+                                        color: AppTheme.accent(isDark),
+                                        size: 19,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ],
@@ -193,7 +197,7 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
 
                       // Category Selector Chips
                       SizedBox(
-                        height: 34,
+                        height: 36,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: categories.length,
@@ -201,31 +205,34 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
                           itemBuilder: (context, index) {
                             final cat = categories[index];
                             final isSelected = selectedCategory == cat;
-                            return ChoiceChip(
-                              label: Text(cat),
-                              selected: isSelected,
-                              labelStyle: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                color: isSelected
-                                    ? Colors.white
-                                    : (isDark ? Colors.white70 : Colors.black87),
-                              ),
-                              selectedColor: const Color(0xFFD97706),
-                              backgroundColor: isDark
-                                  ? Colors.white.withValues(alpha: 0.05)
-                                  : Colors.black.withValues(alpha: 0.04),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                side: BorderSide(
-                                  color: isSelected
-                                      ? const Color(0xFFD97706)
-                                      : (isDark ? Colors.white10 : Colors.black12),
-                                ),
-                              ),
-                              onSelected: (_) {
+                            final gold = AppTheme.accent(isDark);
+                            return GestureDetector(
+                              onTap: () {
                                 ref.read(libraryCategoryProvider.notifier).state = cat;
                               },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? gold
+                                      : (isDark ? AppTheme.darkSurface : AppTheme.lightSurface),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: isSelected ? Colors.transparent : AppTheme.border(isDark),
+                                  ),
+                                ),
+                                child: Text(
+                                  cat,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                    color: isSelected
+                                        ? (isDark ? const Color(0xFF1C1A15) : Colors.white)
+                                        : AppTheme.textPrimary(isDark),
+                                  ),
+                                ),
+                              ),
                             );
                           },
                         ),
@@ -409,21 +416,13 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
   }
 
   Widget _buildPdfCard(BuildContext context, PdfDocument doc, bool isDark, bool isDownloaded) {
+    final gold = AppTheme.accent(isDark);
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C22) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.border(isDark)),
       ),
       child: InkWell(
         onTap: () {
@@ -483,21 +482,15 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFD97706).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              doc.category,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFFD97706),
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          child: Text(
+                            doc.category.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: gold,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
                             ),
                           ),
                         ),
@@ -536,10 +529,11 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
                       doc.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
+                      style: AppTheme.serif(
+                        fontSize: 16.5,
                         fontWeight: FontWeight.w700,
-                        height: 1.25,
+                        height: 1.22,
+                        color: AppTheme.textPrimary(isDark),
                       ),
                     ),
 
@@ -577,25 +571,18 @@ class _PdfLibraryScreenState extends ConsumerState<PdfLibraryScreen> {
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD97706),
-                            borderRadius: BorderRadius.circular(8),
+                            color: AppTheme.accentSurface(isDark),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                "Read",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(width: 3),
-                              Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 10),
-                            ],
+                          child: Text(
+                            "Read",
+                            style: TextStyle(
+                              color: gold,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],

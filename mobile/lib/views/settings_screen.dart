@@ -8,6 +8,7 @@ import "../providers/app_providers.dart";
 import "../providers/library_providers.dart";
 import "../providers/monetization_provider.dart";
 import "../services/cache_service.dart";
+import "../theme/app_theme.dart";
 import "../widgets/donation_modal.dart";
 import "../widgets/inquiry_modal.dart";
 import "../widgets/privacy_modal.dart";
@@ -203,359 +204,415 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.read(downloadedPdfsProvider.notifier).getTotalStorageBytes();
     final monState = ref.watch(monetizationProvider);
 
+    final gold = AppTheme.accent(isDark);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Settings & Preferences",
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        children: [
-          // App Header Profile Card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF242430), const Color(0xFF181820)]
-                    : [const Color(0xFFEEF2FF), const Color(0xFFE0E7FF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : const Color(0xFFC7D2FE),
-              ),
-            ),
-            child: Row(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          children: [
+            // Editorial Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Settings",
+                      style: AppTheme.serif(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                        color: AppTheme.textPrimary(isDark),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      "SLLK Reader & E-Library · v1.0",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary(isDark),
+                      ),
+                    ),
+                  ],
+                ),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.asset(
                     "assets/images/app_logo.png",
-                    width: 48,
-                    height: 48,
+                    width: 40,
+                    height: 40,
                     fit: BoxFit.cover,
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ],
+            ),
+
+            const SizedBox(height: 18),
+
+            // Read Without Ads Hero Card (High-contrast dark card in both modes)
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A1712),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppTheme.darkGold.withValues(alpha: 0.35),
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      const Text(
-                        "SLLK Reader & E-Library",
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
+                      const Icon(
+                        Icons.workspace_premium_outlined,
+                        color: AppTheme.darkGold,
+                        size: 22,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "Sanamahi Laining Leechat Kangleipak • v1.0",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? Colors.white60 : Colors.black54,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              monState.isLifetimeAdFree
+                                  ? "Lifetime Pro Active"
+                                  : (monState.isAdFreeActive
+                                      ? "Ad-Free Pass Active"
+                                      : "Read without ads"),
+                              style: AppTheme.serif(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.darkTextPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              monState.isLifetimeAdFree
+                                  ? "All ads are permanently disabled."
+                                  : (monState.isAdFreeActive &&
+                                          monState.remainingRewardedTime != null
+                                      ? "${monState.remainingRewardedTime!.inHours > 0 ? '${monState.remainingRewardedTime!.inHours}h ' : ''}${monState.remainingRewardedTime!.inMinutes % 60}m remaining on pass."
+                                      : "Unlock for life, or try it for an hour."),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.darkTextSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  if (!monState.isLifetimeAdFree) ...[
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () => MonetizationModal.show(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.darkGold,
+                              foregroundColor: const Color(0xFF1C1A15),
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
+                            child: const Text(
+                              "Lifetime ad-free",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => MonetizationModal.show(context),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppTheme.darkTextPrimary,
+                              backgroundColor: const Color(0xFF26231D),
+                              side: BorderSide(
+                                color: AppTheme.darkGold.withValues(alpha: 0.25),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
+                            child: const Text(
+                              "Watch video · 1h",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
 
-          const SizedBox(height: 24),
+            const SizedBox(height: 18),
 
-          // Section: Monetization & Ad-Free
-          _buildSectionHeader("Lifetime Ad-Free", Icons.workspace_premium_outlined),
-          _buildCard(
-            isDark: isDark,
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: (monState.isAdFreeActive
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFFF59E0B))
-                      .withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  monState.isLifetimeAdFree
-                      ? Icons.diamond_rounded
-                      : (monState.isAdFreeActive
-                          ? Icons.verified_rounded
-                          : Icons.star_rounded),
-                  color: monState.isAdFreeActive
-                      ? const Color(0xFF10B981)
-                      : const Color(0xFFF59E0B),
+            // Grouped Appearance Card (Dark Mode, Text Size, Paper Tone Swatches)
+            _buildCard(
+              isDark: isDark,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Dark mode",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                              color: AppTheme.textPrimary(isDark),
+                            ),
+                          ),
+                          Text(
+                            currentThemeMode == ThemeMode.dark ? "On" : "Off",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary(isDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Switch.adaptive(
+                        value: currentThemeMode == ThemeMode.dark,
+                        activeColor: gold,
+                        onChanged: (val) {
+                          ref.read(themeModeProvider.notifier).toggle();
+                        },
+                      ),
+                    ],
+                  ),
+                  Divider(height: 22, color: AppTheme.border(isDark)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Article text size",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                              color: AppTheme.textPrimary(isDark),
+                            ),
+                          ),
+                          Text(
+                            "${(currentFontSize * 100).toInt()}%",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary(isDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppTheme.elevated(isDark),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppTheme.border(isDark)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: currentFontSize > 0.8
+                                  ? () => ref
+                                      .read(fontSizeProvider.notifier)
+                                      .decrease()
+                                  : null,
+                              icon: Text(
+                                "A-",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  color: currentFontSize > 0.8
+                                      ? AppTheme.textPrimary(isDark)
+                                      : AppTheme.textSecondary(isDark),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: currentFontSize < 1.4
+                                  ? () => ref
+                                      .read(fontSizeProvider.notifier)
+                                      .increase()
+                                  : null,
+                              icon: Text(
+                                "A+",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                  color: currentFontSize < 1.4
+                                      ? AppTheme.textPrimary(isDark)
+                                      : AppTheme.textSecondary(isDark),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Divider(height: 22, color: AppTheme.border(isDark)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Reader paper tone",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.5,
+                          color: AppTheme.textPrimary(isDark),
+                        ),
+                      ),
+                      Text(
+                        switch (currentPaperTone) {
+                          "sepia" => "Sepia",
+                          "cream" => "Cream",
+                          "sage" => "Sage",
+                          "oled" => "OLED",
+                          _ => "Pure",
+                        },
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: gold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final tone in [
+                        {
+                          "id": "default",
+                          "bg": Colors.white,
+                          "fg": const Color(0xFF1C1A15),
+                        },
+                        {
+                          "id": "cream",
+                          "bg": const Color(0xFFFAF6EE),
+                          "fg": const Color(0xFF1C1A15),
+                        },
+                        {
+                          "id": "sepia",
+                          "bg": const Color(0xFFF4ECD8),
+                          "fg": const Color(0xFF3A2E1B),
+                        },
+                        {
+                          "id": "sage",
+                          "bg": const Color(0xFFEAEFE9),
+                          "fg": const Color(0xFF1D2920),
+                        },
+                        {
+                          "id": "oled",
+                          "bg": Colors.black,
+                          "fg": Colors.white,
+                        },
+                      ])
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                ref
+                                    .read(paperToneProvider.notifier)
+                                    .setTone(tone["id"] as String);
+                              },
+                              child: Container(
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: tone["bg"] as Color,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: currentPaperTone == tone["id"]
+                                        ? gold
+                                        : AppTheme.border(isDark),
+                                    width: currentPaperTone == tone["id"]
+                                        ? 2
+                                        : 1,
+                                  ),
+                                ),
+                                child: Text(
+                                  "Aa",
+                                  style: AppTheme.serif(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: tone["fg"] as Color,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Support SLLK Card
+            _buildCard(
+              isDark: isDark,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.favorite_outline_rounded,
+                  color: gold,
                   size: 22,
                 ),
-              ),
-              title: Text(
-                monState.isLifetimeAdFree
-                    ? "Lifetime Pro Active"
-                    : (monState.isAdFreeActive
-                        ? "1h Ad-Free Pass Active"
-                        : "Remove Ads / 1h Pass"),
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-              ),
-              subtitle: Text(
-                monState.isLifetimeAdFree
-                    ? "All ads are permanently disabled."
-                    : (monState.isAdFreeActive && monState.remainingRewardedTime != null
-                        ? "${monState.remainingRewardedTime!.inHours > 0 ? '${monState.remainingRewardedTime!.inHours}h ' : ''}${monState.remainingRewardedTime!.inMinutes % 60}m remaining on pass."
-                        : "Watch video or unlock lifetime ad-free."),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? Colors.white54 : Colors.black54,
+                title: Text(
+                  "Support SLLK",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.5,
+                    color: AppTheme.textPrimary(isDark),
+                  ),
                 ),
+                subtitle: Text(
+                  "Help preserve Kanglei Meetei culture",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary(isDark),
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppTheme.textSecondary(isDark),
+                ),
+                onTap: () => DonationModal.show(context),
               ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => MonetizationModal.show(context),
             ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // Section 1: Appearance & Theme
-          _buildSectionHeader("Appearance", Icons.palette_outlined),
-          _buildCard(
-            isDark: isDark,
-            child: Column(
-              children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                    color: const Color(0xFF6366F1),
-                  ),
-                  title: const Text("Theme Mode",
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: Text(
-                    currentThemeMode == ThemeMode.dark
-                        ? "Dark Mode"
-                        : currentThemeMode == ThemeMode.light
-                            ? "Light Mode"
-                            : "System Default",
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white54 : Colors.black54),
-                  ),
-                  trailing: Switch.adaptive(
-                    value: currentThemeMode == ThemeMode.dark,
-                    activeColor: const Color(0xFF6366F1),
-                    onChanged: (val) {
-                      ref.read(themeModeProvider.notifier).toggle();
-                    },
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.format_size_rounded,
-                      color: Color(0xFF6366F1)),
-                  title: const Text("Article Font Size",
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: Text(
-                    "${(currentFontSize * 100).toInt()}% scale",
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white54 : Colors.black54),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove_circle_outline_rounded,
-                            size: 20),
-                        onPressed: currentFontSize > 0.8
-                            ? () =>
-                                ref.read(fontSizeProvider.notifier).decrease()
-                            : null,
-                      ),
-                      Text(
-                        "${currentFontSize.toStringAsFixed(1)}x",
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add_circle_outline_rounded,
-                            size: 20),
-                        onPressed: currentFontSize < 1.4
-                            ? () =>
-                                ref.read(fontSizeProvider.notifier).increase()
-                            : null,
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.auto_stories_rounded,
-                      color: Color(0xFF6366F1)),
-                  title: const Text("Reader Paper Tone",
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: Text(
-                    switch (currentPaperTone) {
-                      "sepia" => "Warm Sepia (Parchment)",
-                      "cream" => "Soft Cream (Book Paper)",
-                      "sage" => "Calm Sage (Eye Comfort)",
-                      "navy" => "Midnight Navy (Night)",
-                      "oled" => "OLED Pure Black (Zero-Nit)",
-                      _ => "Default Paper",
-                    },
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white54 : Colors.black54),
-                  ),
-                  trailing: DropdownButton<String>(
-                    value: currentPaperTone,
-                    underline: const SizedBox.shrink(),
-                    items: [
-                      DropdownMenuItem(
-                        value: "default",
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isDark
-                                    ? const Color(0xFF1E293B)
-                                    : Colors.white,
-                                border: Border.all(
-                                    color: Colors.grey.shade400, width: 1),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text("Default",
-                                style: TextStyle(fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: "cream",
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFFFAF7F0),
-                                border: Border.all(
-                                    color: const Color(0xFFDCD6C8), width: 1),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text("Soft Cream",
-                                style: TextStyle(fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: "sepia",
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFFFBF0D9),
-                                border: Border.all(
-                                    color: const Color(0xFFD9C6A5), width: 1),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text("Warm Sepia",
-                                style: TextStyle(fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: "sage",
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFFEBF2EB),
-                                border: Border.all(
-                                    color: const Color(0xFFB8CEB8), width: 1),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text("Calm Sage",
-                                style: TextStyle(fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: "navy",
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text("Midnight Navy",
-                                style: TextStyle(fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: "oled",
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text("OLED Black",
-                                style: TextStyle(fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref.read(paperToneProvider.notifier).setTone(val);
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
 
           const SizedBox(height: 20),
 
@@ -843,23 +900,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 32),
         ],
       ),
+      ),
     );
   }
 
   Widget _buildSectionHeader(String title, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: const Color(0xFF6366F1)),
+          Icon(icon, size: 16, color: AppTheme.accent(isDark)),
           const SizedBox(width: 6),
           Text(
             title.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: Colors.grey,
+              letterSpacing: 0.6,
+              color: AppTheme.textSecondary(isDark),
             ),
           ),
         ],
@@ -871,28 +930,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Material(
-        color: isDark ? const Color(0xFF1C1C22) : Colors.white,
+        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.06),
-          ),
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: AppTheme.border(isDark)),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: child,
         ),
       ),

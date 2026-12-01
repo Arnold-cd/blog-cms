@@ -1,39 +1,16 @@
-# Disable aggressive R8 bytecode optimizations (method inlining, class merging,
-# and signature rewriting) while keeping R8 code shrinking and obfuscation active
-# for Google Play Console DEX optimization compliance.
--dontoptimize
--dontpreverify
-
-# Flutter Engine & Embedding Rules
--keep class io.flutter.** { *; }
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.util.** { *; }
--keep class io.flutter.view.** { *; }
--keep class io.flutter.embedding.** { *; }
--keep class io.flutter.plugins.** { *; }
+# Flutter Embedding & App
+-keep class sllk.kangleipak.app.** { *; }
 -dontwarn io.flutter.**
 
-# Application & MainActivity
--keep class sllk.kangleipak.app.** { *; }
-
-# Google Mobile Ads (AdMob) & User Messaging Platform (UMP Consent SDK)
--keep class com.google.android.gms.ads.** { *; }
--keep class com.google.ads.mediation.** { *; }
--keep class com.google.android.gms.internal.ads.** { *; }
--keep class com.google.android.ump.** { *; }
--keep class com.google.android.gms.internal.consent_sdk.** { *; }
+# Google Mobile Ads & UMP (suppress warnings; consumer rules handle keeps)
 -dontwarn com.google.android.gms.**
 -dontwarn com.google.android.ump.**
 
-# In-App Purchase & Google Play Billing
--keep class com.android.billingclient.** { *; }
--keep class com.google.android.gms.internal.play_billing.** { *; }
--keep class io.flutter.plugins.inapppurchase.** { *; }
+# Google Play Billing (suppress warnings; consumer rules handle keeps)
 -dontwarn com.android.billingclient.**
 -dontwarn com.google.android.gms.internal.play_billing.**
 
-# Flutter PDFView & Barteksc AndroidPdfViewer
+# Flutter PDFView & AndroidPdfViewer
 -keep class io.endigo.plugins.pdfviewflutter.** { *; }
 -keep class com.github.barteksc.pdfviewer.** { *; }
 -keep class com.github.barteksc.pdfview.** { *; }
@@ -61,20 +38,12 @@
 -keep class com.github.dart_lang.jni_flutter.** { *; }
 -dontwarn com.github.dart_lang.**
 
-# AndroidX Lifecycle, Window, DataStore & Core (used by FlutterActivity, FlutterView, SharedPreferences, SharePlus, AdMob)
--keep class androidx.lifecycle.** { *; }
--keep class androidx.window.** { *; }
--keep class androidx.datastore.** { *; }
--keep class androidx.core.content.FileProvider { *; }
--keep class androidx.startup.** { *; }
+# AndroidX warnings suppression (consumer rules handle required keeps)
 -dontwarn androidx.window.**
 -dontwarn androidx.datastore.**
 
-# Kotlin & Coroutines ServiceLoader (used by SharedPreferences DataStore & lifecycle at app startup)
+# Kotlin & Coroutines ServiceLoader
 -keep class kotlin.Metadata { *; }
--keep class kotlinx.coroutines.android.** { *; }
--keep class kotlinx.coroutines.internal.MainDispatcherFactory { *; }
--keep class kotlinx.coroutines.CoroutineExceptionHandler { *; }
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler
 -keepclassmembers class kotlinx.coroutines.** {
@@ -82,6 +51,5 @@
 }
 -dontwarn kotlinx.coroutines.**
 
-# Keep models, reflection and debugging attributes
+# Keep annotations and line numbers for crash deobfuscation
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
-

@@ -460,8 +460,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                                     begin: Alignment.centerLeft,
                                     end: Alignment.centerRight,
                                     colors: [
-                                      Colors.black.withOpacity(0.18),
-                                      Colors.black.withOpacity(0.04),
+                                      Colors.black.withValues(alpha: 0.18),
+                                      Colors.black.withValues(alpha: 0.04),
                                       Colors.transparent,
                                     ],
                                   ),
@@ -482,7 +482,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                                     begin: Alignment.centerRight,
                                     end: Alignment.centerLeft,
                                     colors: [
-                                      Colors.black.withOpacity(0.08),
+                                      Colors.black.withValues(alpha: 0.08),
                                       Colors.transparent,
                                     ],
                                   ),
@@ -497,7 +497,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                           Positioned.fill(
                             child: IgnorePointer(
                               child: Container(
-                                color: const Color(0xFFD97706).withOpacity(0.08),
+                                color: const Color(0xFFD97706).withValues(alpha: 0.08),
                               ),
                             ),
                           ),
@@ -508,8 +508,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                           top: _showControls ? 80 : 44,
                           child: Material(
                             color: isDark
-                                ? Colors.black.withOpacity(0.65)
-                                : Colors.white.withOpacity(0.85),
+                                ? Colors.black.withValues(alpha: 0.65)
+                                : Colors.white.withValues(alpha: 0.85),
                             shape: const CircleBorder(),
                             elevation: 3,
                             child: InkWell(
@@ -556,7 +556,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: Colors.black.withValues(alpha: 0.2),
                                       blurRadius: 18,
                                       offset: const Offset(0, 6),
                                     ),

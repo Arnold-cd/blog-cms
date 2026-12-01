@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:flutter_markdown/flutter_markdown.dart";
+import "package:flutter_markdown_plus/flutter_markdown_plus.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_tts/flutter_tts.dart";
 import "package:intl/intl.dart";
@@ -323,6 +323,103 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     );
   }
 
+  List<String> _splitMarkdownForInlineAds(
+    String markdown, {
+    int maxAdsRemaining = 2,
+  }) {
+    if (maxAdsRemaining <= 0 || markdown.trim().isEmpty) {
+      return [markdown];
+    }
+
+    // Split on blank lines while keeping fenced code blocks intact
+    final lines = markdown.split("\n");
+    final blocks = <String>[];
+    final buffer = StringBuffer();
+    bool inCodeFence = false;
+
+    for (final line in lines) {
+      final trimmed = line.trimLeft();
+      if (trimmed.startsWith("```")) {
+        inCodeFence = !inCodeFence;
+      }
+
+      if (!inCodeFence && line.trim().isEmpty && buffer.isNotEmpty) {
+        blocks.add(buffer.toString().trimRight());
+        buffer.clear();
+      } else {
+        if (buffer.isNotEmpty) buffer.writeln();
+        buffer.write(line);
+      }
+    }
+    if (buffer.isNotEmpty) {
+      blocks.add(buffer.toString().trimRight());
+    }
+
+    // Short articles (< 4 paragraphs): 0 inline ads
+    if (blocks.length < 4) {
+      return [markdown];
+    }
+
+    // Medium articles (4–7 paragraphs) or only 1 ad slot left: 1 ad after paragraph 2
+    if (blocks.length < 8 || maxAdsRemaining == 1) {
+      return [
+        blocks.sublist(0, 2).join("\n\n"),
+        blocks.sublist(2).join("\n\n"),
+      ];
+    }
+
+    // Long articles (8+ paragraphs): 2 ads (after paragraph 2 and paragraph 6)
+    return [
+      blocks.sublist(0, 2).join("\n\n"),
+      blocks.sublist(2, 6).join("\n\n"),
+      blocks.sublist(6).join("\n\n"),
+    ];
+  }
+
+  Widget _buildInlineSponsoredAd(bool isDark, Color? containerColor) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      decoration: BoxDecoration(
+        color: containerColor ??
+            (isDark ? AppTheme.darkSurface : AppTheme.lightSurface),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.border(isDark)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              "SPONSORED",
+              style: TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.9,
+                color: AppTheme.textSecondary(isDark),
+              ),
+            ),
+          ),
+          const Center(
+            child: BannerAdWidget(adSize: AdSize.banner),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _navigateToArticle(BuildContext context, Post target) {
+    if (_isPlayingTts) {
+      _flutterTts.stop();
+      _isPlayingTts = false;
+    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => PostDetailScreen(post: target),
+      ),
+    );
+  }
+
   void _handleExit(BuildContext context) {
     if (context.mounted) {
       Navigator.of(context).pop();
@@ -337,6 +434,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final isLifetimeAdFree = ref.watch(monetizationProvider).isLifetimeAdFree;
     final bookmarks = ref.watch(bookmarksProvider);
     final isBookmarked = bookmarks.contains(widget.post.id);
+    final isPinned = ref.watch(pinnedPostsProvider).contains(widget.post.id);
+    final allPosts = ref.watch(postsProvider).value ?? [];
+    final currentIndex = allPosts.indexWhere((p) => p.id == widget.post.id);
+    final previousPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
+    final nextPost = (currentIndex >= 0 && currentIndex < allPosts.length - 1)
+        ? allPosts[currentIndex + 1]
+        : null;
     final fontScale = ref.watch(fontSizeProvider);
     final paperTone = ref.watch(paperToneProvider);
 
@@ -405,162 +509,120 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         body: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            // Collapsible Hero Header
+            // Immersive Collapsible Hero Header
             SliverAppBar(
-              expandedHeight: widget.post.thumbnailUrl.isNotEmpty ? 260 : 100,
+              expandedHeight: widget.post.thumbnailUrl.isNotEmpty ? 310 : 96,
               pinned: true,
+              backgroundColor: customBgColor ?? theme.scaffoldBackgroundColor,
               leading: IconButton(
                 icon: Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85),
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.55)
+                        : Colors.white.withValues(alpha: 0.9),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.arrow_back_rounded,
                     color: isDark ? Colors.white : Colors.black,
-                    size: 20,
+                    size: 19,
                   ),
                 ),
                 onPressed: () => _handleExit(context),
               ),
             actions: [
-              // Free Ad-Free Pass / Rewarded Ad (Hidden for Lifetime Pro)
               if (!isLifetimeAdFree)
                 IconButton(
-                  tooltip: "Free Ad-Free Pass (Watch Ad)",
+                  tooltip: "Read Without Ads",
                   icon: Container(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85),
+                      color: isDark
+                          ? Colors.black.withValues(alpha: 0.55)
+                          : Colors.white.withValues(alpha: 0.9),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.stars_rounded,
-                      color: Color(0xFFF59E0B),
-                      size: 20,
+                    child: Icon(
+                      Icons.workspace_premium_outlined,
+                      color: AppTheme.accent(isDark),
+                      size: 19,
                     ),
                   ),
                   onPressed: () => MonetizationModal.show(context),
                 ),
-              // Quick Translation Toggle Button in AppBar
               IconButton(
-                tooltip: _isTranslated ? "Switch to English" : "Translate to Meetei Mayek",
+                tooltip: isPinned ? "Unpin from Feed" : "Pin to Top of Feed",
                 icon: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: _isTranslated
-                        ? const Color(0xFF6366F1)
-                        : (isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85)),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
-                    _isTranslated ? "ꯃꯤ" : "EN",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _isTranslated ? Colors.white : (isDark ? Colors.white : Colors.black),
-                      fontFamilyFallback: AppTheme.fontFallbacks,
-                    ),
-                  ),
-                ),
-                onPressed: () {
-                  setState(() => _isTranslated = !_isTranslated);
-                },
-              ),
-              // TTS Audio Button
-              IconButton(
-                tooltip: _isPlayingTts ? "Pause Narration" : "Listen to Article",
-                icon: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: _isPlayingTts
-                        ? const Color(0xFF6366F1)
-                        : (isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85)),
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.55)
+                        : Colors.white.withValues(alpha: 0.9),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    _isPlayingTts ? Icons.volume_up_rounded : Icons.volume_mute_rounded,
-                    color: _isPlayingTts ? Colors.white : (isDark ? Colors.white : Colors.black),
-                    size: 20,
+                    isPinned
+                        ? Icons.push_pin_rounded
+                        : Icons.push_pin_outlined,
+                    color: isPinned
+                        ? AppTheme.accent(isDark)
+                        : (isDark ? Colors.white : Colors.black),
+                    size: 19,
                   ),
                 ),
-                onPressed: _toggleTts,
-              ),
-              // Font Size Adjustment
-              IconButton(
-                tooltip: "Adjust Font Size",
-                icon: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.format_size_rounded,
-                    color: isDark ? Colors.white : Colors.black,
-                    size: 20,
-                  ),
-                ),
-                onPressed: () => _showFontSizeModal(context),
-              ),
-              // Bookmark Button
-              IconButton(
-                tooltip: isBookmarked ? "Remove Bookmark" : "Save Bookmark",
-                icon: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
-                    color: isBookmarked ? const Color(0xFF6366F1) : (isDark ? Colors.white : Colors.black),
-                    size: 20,
-                  ),
-                ),
-                onPressed: () {
-                  ref.read(bookmarksProvider.notifier).toggle(widget.post.id);
+                onPressed: () async {
+                  final ok = await ref
+                      .read(pinnedPostsProvider.notifier)
+                      .toggle(widget.post.id);
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      duration: const Duration(seconds: 1),
+                      duration: const Duration(seconds: 2),
+                      behavior: SnackBarBehavior.floating,
                       content: Text(
-                        isBookmarked ? "Removed from bookmarks" : "Article saved for offline reading",
+                        ok
+                            ? (isPinned
+                                ? "Removed from pinned"
+                                : "Pinned to top of feed")
+                            : "You can pin up to 3 articles",
                       ),
                     ),
                   );
                 },
               ),
-              // Donate / Support Button
               IconButton(
-                tooltip: "Support & Donate",
+                tooltip: "Adjust Font Size",
                 icon: Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85),
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.55)
+                        : Colors.white.withValues(alpha: 0.9),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.volunteer_activism_rounded,
-                    color: Color(0xFFF43F5E),
-                    size: 20,
+                  child: Icon(
+                    Icons.format_size_rounded,
+                    color: isDark ? Colors.white : Colors.black,
+                    size: 19,
                   ),
                 ),
-                onPressed: () => DonationModal.show(context),
+                onPressed: () => _showFontSizeModal(context),
               ),
-              // Share Button
               IconButton(
                 tooltip: "Share Article",
                 icon: Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.85),
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.55)
+                        : Colors.white.withValues(alpha: 0.9),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.share_outlined,
                     color: isDark ? Colors.white : Colors.black,
-                    size: 20,
+                    size: 19,
                   ),
                 ),
                 onPressed: () {
@@ -591,17 +653,86 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                             imageUrl: widget.post.thumbnailUrl,
                             fit: BoxFit.cover,
                           ),
-                          Container(
+                          DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.black.withValues(alpha: 0.3),
-                                  Colors.transparent,
-                                  customBgColor ?? (isDark ? const Color(0xFF09090B) : Colors.white),
+                                  Colors.black.withValues(alpha: 0.28),
+                                  Colors.black.withValues(alpha: 0.15),
+                                  Colors.black.withValues(alpha: 0.82),
                                 ],
-                                stops: const [0.0, 0.5, 1.0],
+                                stops: const [0.0, 0.4, 1.0],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 20,
+                            right: 20,
+                            bottom: 36,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.darkGold,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Text(
+                                    _isTranslated
+                                        ? effectiveCategory
+                                        : effectiveCategory.toUpperCase(),
+                                    style: TextStyle(
+                                      color: const Color(0xFF1C1A15),
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.7,
+                                      fontFamily:
+                                          _isTranslated ? "PukokEeyek" : null,
+                                      fontFamilyFallback:
+                                          AppTheme.fontFallbacks,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  effectiveTitle,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: (_isTranslated
+                                          ? const TextStyle(
+                                              fontFamily: "PukokEeyek",
+                                              fontSize: 22,
+                                              height: 1.3,
+                                            )
+                                          : AppTheme.serif(
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w700,
+                                              height: 1.2,
+                                            ))
+                                      .copyWith(color: Colors.white),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: -1,
+                            child: Container(
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: customBgColor ??
+                                    theme.scaffoldBackgroundColor,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
                               ),
                             ),
                           ),
@@ -825,50 +956,144 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Author & Date Row
-                  Row(
+                  // Metadata Pills (Author, Date, Read Time)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: const Color(0xFF6366F1).withValues(alpha: 0.2),
-                        child: Text(
-                          effectiveAuthor.isNotEmpty
-                              ? (_isTranslated ? effectiveAuthor[0] : effectiveAuthor[0].toUpperCase())
-                              : "A",
-                          style: TextStyle(
-                            color: const Color(0xFF6366F1),
-                            fontWeight: _isTranslated ? FontWeight.normal : FontWeight.bold,
-                            fontSize: 13,
-                            fontFamily: _isTranslated ? "PukokEeyek" : null,
-                            fontFamilyFallback: AppTheme.fontFallbacks,
-                          ),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accent(isDark),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircleAvatar(
+                              radius: 12,
+                              backgroundColor: isDark
+                                  ? const Color(0xFF1C1A15)
+                                  : Colors.white,
+                              child: Text(
+                                effectiveAuthor.isNotEmpty
+                                    ? (_isTranslated
+                                        ? effectiveAuthor[0]
+                                        : effectiveAuthor[0].toUpperCase())
+                                    : "A",
+                                style: TextStyle(
+                                  color: AppTheme.accent(isDark),
+                                  fontWeight: _isTranslated
+                                      ? FontWeight.normal
+                                      : FontWeight.w700,
+                                  fontSize: 11,
+                                  fontFamily:
+                                      _isTranslated ? "PukokEeyek" : null,
+                                  fontFamilyFallback: AppTheme.fontFallbacks,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            Text(
+                              effectiveAuthor,
+                              style: TextStyle(
+                                color: isDark
+                                    ? const Color(0xFF1C1A15)
+                                    : Colors.white,
+                                fontSize: 12,
+                                fontWeight: _isTranslated
+                                    ? FontWeight.normal
+                                    : FontWeight.w700,
+                                fontFamily:
+                                    _isTranslated ? "PukokEeyek" : null,
+                                fontFamilyFallback: AppTheme.fontFallbacks,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            effectiveAuthor,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: customTextColor,
-                              fontWeight: _isTranslated ? FontWeight.normal : FontWeight.w600,
-                              fontFamily: _isTranslated ? "PukokEeyek" : null,
-                              fontFamilyFallback: AppTheme.fontFallbacks,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: customContainerColor ??
+                              AppTheme.elevated(isDark),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppTheme.border(isDark)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 13,
+                              color: customSubtitleColor ??
+                                  AppTheme.textSecondary(isDark),
                             ),
-                          ),
-                          Text(
-                            _isTranslated
-                                ? "${MeeteiMayekService.convertUnicodeToPukokFont(MeeteiMayekService.translateToMeeteiMayekWithVocab(_formatDate(widget.post.date)))} • ${MeeteiMayekService.convertUnicodeToPukokFont(MeeteiMayekService.translateToMeeteiMayekWithVocab(widget.post.readingTimeMin.toString()))} ${MeeteiMayekService.convertUnicodeToPukokFont("ꯃꯤꯅꯤꯠ ꯄꯥꯕ")}"
-                                : "${_formatDate(widget.post.date)} • ${widget.post.readingTimeMin} min read",
-                            style: TextStyle(
-                              color: customSubtitleColor ?? theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-                              fontSize: 12,
-                              fontFamily: _isTranslated ? "PukokEeyek" : null,
-                              fontFamilyFallback: AppTheme.fontFallbacks,
+                            const SizedBox(width: 5),
+                            Text(
+                              _isTranslated
+                                  ? MeeteiMayekService
+                                      .convertUnicodeToPukokFont(
+                                      MeeteiMayekService
+                                          .translateToMeeteiMayekWithVocab(
+                                        _formatDate(widget.post.date),
+                                      ),
+                                    )
+                                  : _formatDate(widget.post.date),
+                              style: TextStyle(
+                                color: customSubtitleColor ??
+                                    AppTheme.textSecondary(isDark),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                fontFamily:
+                                    _isTranslated ? "PukokEeyek" : null,
+                                fontFamilyFallback: AppTheme.fontFallbacks,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: customContainerColor ??
+                              AppTheme.elevated(isDark),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppTheme.border(isDark)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 13,
+                              color: customSubtitleColor ??
+                                  AppTheme.textSecondary(isDark),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              _isTranslated
+                                  ? "${MeeteiMayekService.convertUnicodeToPukokFont(MeeteiMayekService.translateToMeeteiMayekWithVocab(widget.post.readingTimeMin.toString()))} ${MeeteiMayekService.convertUnicodeToPukokFont("ꯃꯤꯅꯤꯠ ꯄꯥꯕ")}"
+                                  : "${widget.post.readingTimeMin} min read",
+                              style: TextStyle(
+                                color: customSubtitleColor ??
+                                    AppTheme.textSecondary(isDark),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                fontFamily:
+                                    _isTranslated ? "PukokEeyek" : null,
+                                fontFamilyFallback: AppTheme.fontFallbacks,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -1025,64 +1250,151 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     ),
                   );
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: segments.map((segment) {
-                      if (segment.isYoutube) {
-                        return YoutubeEmbedPlayer(
-                          key: ValueKey(segment.content),
-                          videoId: segment.content,
-                          videoTitle: segment.title,
-                        );
-                      }
-                      return MarkdownBody(
-                        data: segment.content,
-                        selectable: true,
-                        onTapLink: (text, href, title) {
-                          if (href != null) {
-                            final uri = Uri.tryParse(href);
-                            if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-                              launchUrl(uri, mode: LaunchMode.externalApplication);
-                            }
+                  Widget buildMarkdownChunk(String data) {
+                    return MarkdownBody(
+                      data: data,
+                      selectable: true,
+                      onTapLink: (text, href, title) {
+                        if (href != null) {
+                          final uri = Uri.tryParse(href);
+                          if (uri != null &&
+                              (uri.scheme == 'http' || uri.scheme == 'https')) {
+                            launchUrl(uri,
+                                mode: LaunchMode.externalApplication);
                           }
-                        },
-                        imageBuilder: (uri, title, alt) {
-                          final resolved = ApiService.resolveUrl(uri.toString());
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            child: GestureDetector(
-                              onTap: () => _openFullScreenImage(context, resolved),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: AdaptiveImage(
-                                    imageUrl: resolved,
-                                    width: double.infinity,
-                                    fit: BoxFit.fitWidth,
+                        }
+                      },
+                      imageBuilder: (uri, title, alt) {
+                        final resolved = ApiService.resolveUrl(uri.toString());
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: GestureDetector(
+                            onTap: () =>
+                                _openFullScreenImage(context, resolved),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                        alpha: isDark ? 0.3 : 0.08),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
                                   ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: AdaptiveImage(
+                                  imageUrl: resolved,
+                                  width: double.infinity,
+                                  fit: BoxFit.fitWidth,
                                 ),
                               ),
                             ),
-                          );
-                        },
-                        styleSheet: markdownStyleSheet,
+                          ),
+                        );
+                      },
+                      styleSheet: markdownStyleSheet,
+                    );
+                  }
+
+                  int inlineAdsInjected = 0;
+                  final List<Widget> bodyWidgets = [];
+
+                  for (final segment in segments) {
+                    if (segment.isYoutube) {
+                      bodyWidgets.add(
+                        YoutubeEmbedPlayer(
+                          key: ValueKey(segment.content),
+                          videoId: segment.content,
+                          videoTitle: segment.title,
+                        ),
                       );
-                    }).toList(),
+                      continue;
+                    }
+
+                    if (isAdFree || inlineAdsInjected >= 2) {
+                      bodyWidgets.add(buildMarkdownChunk(segment.content));
+                      continue;
+                    }
+
+                    final chunks = _splitMarkdownForInlineAds(
+                      segment.content,
+                      maxAdsRemaining: 2 - inlineAdsInjected,
+                    );
+                    for (int i = 0; i < chunks.length; i++) {
+                      bodyWidgets.add(buildMarkdownChunk(chunks[i]));
+                      if (i < chunks.length - 1 && inlineAdsInjected < 2) {
+                        inlineAdsInjected++;
+                        bodyWidgets.add(
+                          _buildInlineSponsoredAd(isDark, customContainerColor),
+                        );
+                      }
+                    }
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: bodyWidgets,
                   );
                 },
               ),
             ),
           ),
+          // Previous / Next Article Navigation
+          if (previousPost != null || nextPost != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Divider(
+                      height: 24,
+                      color: customContainerColor ?? AppTheme.border(isDark),
+                    ),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                        if (previousPost != null)
+                          Expanded(
+                            child: _ArticleNavCard(
+                              label: "← PREVIOUS",
+                              title: previousPost.title,
+                              isNext: false,
+                              isDark: isDark,
+                              containerColor: customContainerColor,
+                              textColor: customTextColor,
+                              subtitleColor: customSubtitleColor,
+                              onTap: () =>
+                                  _navigateToArticle(context, previousPost),
+                            ),
+                          ),
+                        if (previousPost != null && nextPost != null)
+                          const SizedBox(width: 10),
+                        if (nextPost != null)
+                          Expanded(
+                            child: _ArticleNavCard(
+                              label: "UP NEXT →",
+                              title: nextPost.title,
+                              isNext: true,
+                              isDark: isDark,
+                              containerColor: customContainerColor,
+                              textColor: customTextColor,
+                              subtitleColor: customSubtitleColor,
+                              onTap: () =>
+                                  _navigateToArticle(context, nextPost),
+                            ),
+                          ),
+                      ],
+                    ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           // Article Footer Donation Card
           SliverToBoxAdapter(
             child: Padding(
@@ -1202,14 +1514,84 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               ),
             ),
           const SliverToBoxAdapter(
-            child: SizedBox(height: 60),
+            child: SizedBox(height: 116),
           ),
         ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1F1C16) : const Color(0xFF1C1A15),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(
+            color: AppTheme.darkGold.withValues(alpha: 0.35),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _FloatingPillAction(
+              label: _isTranslated ? "ꯃꯤ" : "EN",
+              isActive: _isTranslated,
+              isMeetei: _isTranslated,
+              onTap: () => setState(() => _isTranslated = !_isTranslated),
+            ),
+            _pillDivider(),
+            _FloatingPillAction(
+              icon: _isPlayingTts
+                  ? Icons.pause_rounded
+                  : Icons.headphones_rounded,
+              label: _isPlayingTts ? "Pause" : "Listen",
+              isActive: _isPlayingTts,
+              onTap: _toggleTts,
+            ),
+            _pillDivider(),
+            _FloatingPillAction(
+              icon: isBookmarked
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_outline_rounded,
+              isActive: isBookmarked,
+              onTap: () {
+                ref.read(bookmarksProvider.notifier).toggle(widget.post.id);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    duration: const Duration(seconds: 1),
+                    content: Text(
+                      isBookmarked
+                          ? "Removed from bookmarks"
+                          : "Article saved for offline reading",
+                    ),
+                  ),
+                );
+              },
+            ),
+            _pillDivider(),
+            _FloatingPillAction(
+              icon: Icons.favorite_outline_rounded,
+              onTap: () => DonationModal.show(context),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: null,
     ),
   );
   }
+
+  Widget _pillDivider() => Container(
+        width: 1,
+        height: 18,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        color: Colors.white.withValues(alpha: 0.14),
+      );
 
   void _showFontSizeModal(BuildContext context) {
     showModalBottomSheet(
@@ -1280,6 +1662,138 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           },
         );
       },
+    );
+  }
+}
+
+class _FloatingPillAction extends StatelessWidget {
+  final IconData? icon;
+  final String? label;
+  final bool isActive;
+  final bool isMeetei;
+  final VoidCallback onTap;
+
+  const _FloatingPillAction({
+    this.icon,
+    this.label,
+    this.isActive = false,
+    this.isMeetei = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fgColor = isActive ? AppTheme.darkGold : Colors.white;
+    return Material(
+      color: isActive
+          ? AppTheme.darkGold.withValues(alpha: 0.16)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) Icon(icon, size: 18, color: fgColor),
+              if (icon != null && label != null) const SizedBox(width: 5),
+              if (label != null)
+                Text(
+                  label!,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: fgColor,
+                    fontFamilyFallback:
+                        isMeetei ? AppTheme.fontFallbacks : null,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArticleNavCard extends StatelessWidget {
+  final String label;
+  final String title;
+  final bool isNext;
+  final bool isDark;
+  final Color? containerColor;
+  final Color? textColor;
+  final Color? subtitleColor;
+  final VoidCallback onTap;
+
+  const _ArticleNavCard({
+    required this.label,
+    required this.title,
+    required this.isNext,
+    required this.isDark,
+    this.containerColor,
+    this.textColor,
+    this.subtitleColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = AppTheme.accent(isDark);
+    return Material(
+      color: containerColor ??
+          (isNext
+              ? AppTheme.accentSurface(isDark)
+              : (isDark ? AppTheme.darkSurface : AppTheme.lightSurface)),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isNext
+                  ? gold.withValues(alpha: 0.45)
+                  : AppTheme.border(isDark),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment:
+                isNext ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                  color: isNext
+                      ? gold
+                      : (subtitleColor ?? AppTheme.textSecondary(isDark)),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: isNext ? TextAlign.right : TextAlign.left,
+                style: AppTheme.serif(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  height: 1.25,
+                  color: textColor ?? AppTheme.textPrimary(isDark),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

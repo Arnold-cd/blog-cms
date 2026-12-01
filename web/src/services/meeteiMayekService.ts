@@ -368,7 +368,7 @@ const BENGALI_TO_MEETEI_MAP: Record<string, string> = {
 const EXTENDED_VOCABULARY: Record<string, string> = {
   // SLLK & Canonical Puya Manuscript Terms
   sllk: 'ꯁꯥꯅꯥꯃꯍꯤ  ꯂꯥꯏꫫꯅꯡ  ꯂꯤꯆꯠ ꫰  ꯀꯪꯂꯩꯄꯥꯛ',
-  sanamahi: 'ꯁꯥꯅꯥꯃꯍꯤ',
+  sanamahee: 'ꯁꯥꯅꯥꯃꯍꯤ',
   kangleipak: 'ꯀꯪꯂꯩꯄꯥꯛ',
   puya: 'ꯄꯨꯌꯥ',
   puyas: 'ꯄꯨꯌꯥꯁꯤꯡ',
@@ -757,7 +757,7 @@ const COMMON_PHONETIC_WORDS: Record<string, string> = {
   pakhangba: 'ꯄꯥꯈꯪꯕ',
   sanahi: 'ꯁꯅꯥꯍꫫ',
   sanahee: 'ꯁꯅꯥꯍꯤ',
-  sanamahi: 'ꯁꯅꯥꯃꯍꫫ',
+  sanamahe: 'ꯁꯅꯥꯃꯍꫫ',
   sanamahee: 'ꯁꯅꯥꯃꯍꯤ',
   leishemba: 'ꯂꯩꯁꯦꯝꯕ',
   ima: 'ꯏꯃꯥ',

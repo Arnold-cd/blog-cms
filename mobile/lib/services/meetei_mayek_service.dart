@@ -27,7 +27,7 @@ class MeeteiMayekService {
   static const Map<String, String> extendedVocabulary = {
     // SLLK & Canonical Puya Manuscript Terms
     "sllk": "ꯁꯥꯅꯥꯃꯍꯤ  ꯂꯥꯏꫫꯅꯡ  ꯂꯤꯆꯠ ꫰  ꯀꯪꯂꯩꯄꯥꯛ",
-    "sanamahi": "ꯁꯥꯅꯥꯃꯍꯤ",
+    "sanamahee": "ꯁꯥꯅꯥꯃꯍꯤ",
     "kangleipak": "ꯀꯪꯂꯩꯄꯥꯛ",
     "puya": "ꯄꯨꯌꯥ",
     "puyas": "ꯄꯨꯌꯥꯁꯤꯡ",
@@ -413,7 +413,7 @@ class MeeteiMayekService {
     "pakhangba": "ꯄꯥꯈꯪꯕ",
     "sanahi": "ꯁꯅꯥꯍꫫ",
     "sanahee": "ꯁꯅꯥꯍꯤ",
-    "sanamahi": "ꯁꯅꯥꯃꯍꫫ",
+    "sanamahe": "ꯁꯅꯥꯃꯍꫫ",
     "sanamahee": "ꯁꯅꯥꯃꯍꯤ",
     "leishemba": "ꯂꯩꯁꯦꯝꯕ",
     "ima": "ꯏꯃꯥ",

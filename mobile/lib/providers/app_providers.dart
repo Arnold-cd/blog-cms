@@ -146,6 +146,27 @@ final bookmarksProvider = StateNotifierProvider<BookmarksNotifier, Set<String>>(
   return BookmarksNotifier();
 });
 
+/// Pinned Posts Notifier (up to 3 local pinned articles)
+class PinnedPostsNotifier extends StateNotifier<List<String>> {
+  PinnedPostsNotifier() : super([]) {
+    _init();
+  }
+
+  Future<void> _init() async {
+    state = await CacheService.getPinnedPosts();
+  }
+
+  Future<bool> toggle(String postId) async {
+    final ok = await CacheService.togglePinnedPost(postId);
+    state = await CacheService.getPinnedPosts();
+    return ok;
+  }
+}
+
+final pinnedPostsProvider = StateNotifierProvider<PinnedPostsNotifier, List<String>>((ref) {
+  return PinnedPostsNotifier();
+});
+
 /// Reader Font Size Scale Notifier
 class FontSizeNotifier extends StateNotifier<double> {
   FontSizeNotifier() : super(1.0) {

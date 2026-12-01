@@ -15,7 +15,6 @@
             android:value="ca-app-pub-8232094123741508~7828399372"/>
         <activity
             android:name=".MainActivity"
-            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

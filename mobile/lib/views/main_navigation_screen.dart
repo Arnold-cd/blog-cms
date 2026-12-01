@@ -1,12 +1,16 @@
+import "dart:io";
 import "dart:ui";
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:upgrader/upgrader.dart";
 import "../providers/app_providers.dart";
 import "../providers/library_providers.dart";
 import "../providers/monetization_provider.dart";
 import "../services/ad_service.dart";
+import "../theme/app_theme.dart";
 import "../widgets/app_drawer.dart";
 import "bookmarks_screen.dart";
 import "home_screen.dart";
@@ -41,7 +45,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     final isAdFree = ref.watch(monetizationProvider).isAdFreeActive;
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       key: scaffoldKey,
       drawer: AppDrawer(
         currentIndex: currentIndex,
@@ -72,7 +76,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                 if (!isAdFree)
                   Container(
                     width: double.infinity,
-                    color: isDark ? const Color(0xFF121216) : Colors.white,
+                    color: isDark ? AppTheme.darkBg : AppTheme.lightBg,
                     alignment: Alignment.center,
                     child: const BannerAdWidget(),
                   ),
@@ -81,21 +85,23 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                     filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xE6121216) : const Color(0xF5FFFFFF),
+                        color: isDark
+                            ? AppTheme.darkBg.withValues(alpha: 0.94)
+                            : AppTheme.lightBg.withValues(alpha: 0.96),
                         border: Border(
                           top: BorderSide(
-                            color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
-                            width: 0.5,
+                            color: AppTheme.border(isDark),
+                            width: 0.8,
                           ),
                         ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
-                        blurRadius: 16,
-                        offset: const Offset(0, -4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+                            blurRadius: 16,
+                            offset: const Offset(0, -4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
                   child: SafeArea(
                     top: false,
                     child: Padding(
@@ -121,6 +127,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                             index: 2,
                             icon: Icons.translate_rounded,
                             activeIcon: Icons.translate_rounded,
+                            glyph: "ꯏ",
                             label: "Explorer",
                             isDark: isDark,
                           ),
@@ -149,23 +156,33 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           ],
         ),
       ),
-    ],
-  ),
-);
+        ],
+      ),
+    );
+
+    if (!kIsWeb && Platform.isAndroid) {
+      return UpgradeAlert(
+        upgrader: Upgrader(
+          durationUntilAlertAgain: const Duration(days: 3),
+        ),
+        child: scaffold,
+      );
+    }
+    return scaffold;
   }
 
   Widget _buildNavItem({
     required int index,
     required IconData icon,
     required IconData activeIcon,
+    String? glyph,
     required String label,
     int badgeCount = 0,
     required bool isDark,
   }) {
     final isSelected = ref.watch(selectedNavIndexProvider) == index;
-    final activeColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final inactiveColor = isDark ? const Color(0xFF71717A) : const Color(0xFF94A3B8);
-    const accentIndicator = Color(0xFF0284C7);
+    final activeColor = AppTheme.accent(isDark);
+    final inactiveColor = AppTheme.textSecondary(isDark);
 
     return Expanded(
       child: GestureDetector(
@@ -175,58 +192,59 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         },
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Sleek Micro Indicator on Top of Active Tab
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                width: isSelected ? 16 : 0,
-                height: 2.5,
-                margin: const EdgeInsets.only(bottom: 4),
-                decoration: BoxDecoration(
-                  color: isSelected ? accentIndicator : Colors.transparent,
-                  borderRadius: BorderRadius.circular(2),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: accentIndicator.withOpacity(0.5),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
-                          ),
-                        ]
-                      : null,
-                ),
-              ),
-
-              // Icon with micro scale and crisp badge
+              // Pill Indicator & Icon
               Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  AnimatedScale(
-                    scale: isSelected ? 1.08 : 1.0,
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutBack,
-                    child: Icon(
-                      isSelected ? activeIcon : icon,
-                      size: 23,
-                      color: isSelected ? activeColor : inactiveColor,
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppTheme.accentSurface(isDark)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                      border: isSelected
+                          ? Border.all(
+                              color: activeColor.withValues(alpha: 0.25),
+                              width: 0.8,
+                            )
+                          : null,
                     ),
+                    child: glyph != null
+                        ? Text(
+                            glyph,
+                            style: TextStyle(
+                              fontFamily: "NotoSansMeeteiMayek",
+                              fontSize: 18,
+                              height: 1.15,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              color: isSelected ? activeColor : inactiveColor,
+                            ),
+                          )
+                        : Icon(
+                            isSelected ? activeIcon : icon,
+                            size: 21,
+                            color: isSelected ? activeColor : inactiveColor,
+                          ),
                   ),
                   if (badgeCount > 0)
                     Positioned(
-                      right: -10,
-                      top: -4,
+                      right: 4,
+                      top: -2,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF43F5E),
+                          color: AppTheme.roseAccent,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isDark ? const Color(0xFF141418) : Colors.white,
+                            color: isDark ? AppTheme.darkBg : AppTheme.lightBg,
                             width: 1.5,
                           ),
                         ),
@@ -248,9 +266,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 3.5),
+              const SizedBox(height: 3),
 
-              // Clean English Typography
+              // Label
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 180),
                 style: GoogleFonts.inter(

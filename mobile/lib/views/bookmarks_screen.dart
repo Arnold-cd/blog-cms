@@ -5,6 +5,7 @@ import "../models/pdf_document.dart";
 import "../providers/app_providers.dart";
 import "../providers/library_providers.dart";
 import "../providers/monetization_provider.dart";
+import "../theme/app_theme.dart";
 import "../widgets/monetization_modal.dart";
 import "../widgets/post_card.dart";
 import "pdf_viewer_screen.dart";
@@ -27,70 +28,128 @@ class BookmarksScreen extends ConsumerWidget {
       orElse: () => [],
     );
 
+    final gold = AppTheme.accent(isDark);
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            "Saved Offline",
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-          ),
-          elevation: 0,
-          actions: [
-            if (!isLifetimeAdFree) ...[
-              IconButton(
-                tooltip: "Free Ad-Free Pass (Watch Ad)",
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.all(6),
-                constraints: const BoxConstraints(),
-                icon: const Icon(
-                  Icons.stars_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 22,
-                ),
-                onPressed: () => MonetizationModal.show(context),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ],
-          bottom: TabBar(
-            indicatorColor: const Color(0xFFD97706),
-            labelColor: const Color(0xFFD97706),
-            unselectedLabelColor: isDark ? Colors.white60 : Colors.black54,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13.5),
-            tabs: [
-              Tab(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Editorial Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(Icons.article_outlined, size: 17),
-                    const SizedBox(width: 6),
-                    Text("Articles (${savedPosts.length})"),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Saved",
+                          style: AppTheme.serif(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                            color: AppTheme.textPrimary(isDark),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          "Available offline",
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppTheme.textSecondary(isDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!isLifetimeAdFree)
+                      Tooltip(
+                        message: "Read Without Ads",
+                        child: Material(
+                          color: AppTheme.accentSurface(isDark),
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: gold.withValues(alpha: 0.25),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: InkWell(
+                            onTap: () => MonetizationModal.show(context),
+                            customBorder: const CircleBorder(),
+                            child: SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: Icon(
+                                Icons.workspace_premium_outlined,
+                                size: 19,
+                                color: gold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-              Tab(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.picture_as_pdf_outlined, size: 17),
-                    const SizedBox(width: 6),
-                    Text("PDF Books (${downloadedDocs.length})"),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            // Tab 1: Saved Articles
-            _buildArticlesTab(context, ref, savedPosts, theme),
 
-            // Tab 2: Downloaded Offline PDFs
-            _buildPdfTab(context, ref, downloadedDocs, isDark, theme),
-          ],
+              // Segmented Pill Switcher
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.elevated(isDark),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: AppTheme.border(isDark), width: 0.8),
+                  ),
+                  child: TabBar(
+                    dividerColor: Colors.transparent,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: BoxDecoration(
+                      color: isDark ? AppTheme.darkSurface : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppTheme.border(isDark),
+                        width: 0.8,
+                      ),
+                    ),
+                    labelColor: AppTheme.textPrimary(isDark),
+                    unselectedLabelColor: AppTheme.textSecondary(isDark),
+                    labelStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                    ),
+                    tabs: [
+                      Tab(text: "Articles · ${savedPosts.length}"),
+                      Tab(text: "PDF Books · ${downloadedDocs.length}"),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    // Tab 1: Saved Articles
+                    _buildArticlesTab(context, ref, savedPosts, theme, isDark),
+
+                    // Tab 2: Downloaded Offline PDFs
+                    _buildPdfTab(context, ref, downloadedDocs, isDark, theme),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -101,7 +160,9 @@ class BookmarksScreen extends ConsumerWidget {
     WidgetRef ref,
     List<dynamic> savedPosts,
     ThemeData theme,
+    bool isDark,
   ) {
+    final gold = AppTheme.accent(isDark);
     if (savedPosts.isEmpty) {
       return Center(
         child: Padding(
@@ -109,24 +170,68 @@ class BookmarksScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.bookmark_border_rounded,
-                size: 64,
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.3),
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.border(isDark), width: 1),
+                ),
+                alignment: Alignment.center,
+                child: Container(
+                  width: 66,
+                  height: 66,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentSurface(isDark),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.bookmark_outline_rounded,
+                    size: 28,
+                    color: gold,
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 22),
               Text(
                 "No saved articles yet",
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                style: AppTheme.serif(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary(isDark),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                "Bookmark articles from the SLLK feed to read them anytime, even when offline.",
+                "Bookmark articles from the SLLK feed to read them anytime, even offline.",
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.45,
+                  color: AppTheme.textSecondary(isDark),
+                ),
+              ),
+              const SizedBox(height: 22),
+              ElevatedButton(
+                onPressed: () {
+                  ref.read(selectedNavIndexProvider.notifier).state = 0;
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: gold,
+                  foregroundColor:
+                      isDark ? const Color(0xFF1C1A15) : Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 26,
+                    vertical: 13,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                child: const Text(
+                  "Browse the feed",
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
               ),
             ],
@@ -216,6 +321,7 @@ class BookmarksScreen extends ConsumerWidget {
     bool isDark,
     ThemeData theme,
   ) {
+    final gold = AppTheme.accent(isDark);
     if (downloadedDocs.isEmpty) {
       return Center(
         child: Padding(
@@ -223,40 +329,68 @@ class BookmarksScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.file_download_off_rounded,
-                size: 64,
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.3),
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.border(isDark), width: 1),
+                ),
+                alignment: Alignment.center,
+                child: Container(
+                  width: 66,
+                  height: 66,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentSurface(isDark),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.menu_book_outlined,
+                    size: 28,
+                    color: gold,
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 22),
               Text(
                 "No downloaded PDFs yet",
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                style: AppTheme.serif(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary(isDark),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 "Download manuscripts and books from the Library tab to read anytime without an internet connection.",
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.45,
+                  color: AppTheme.textSecondary(isDark),
                 ),
               ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
+              const SizedBox(height: 22),
+              ElevatedButton(
                 onPressed: () {
                   ref.read(selectedNavIndexProvider.notifier).state = 1;
                 },
-                icon: const Icon(Icons.menu_book_rounded),
-                label: const Text("Browse PDF Library"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  backgroundColor: gold,
+                  foregroundColor:
+                      isDark ? const Color(0xFF1C1A15) : Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 26,
+                    vertical: 13,
                   ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                child: const Text(
+                  "Browse the library",
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
               ),
             ],

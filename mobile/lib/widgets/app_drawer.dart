@@ -41,14 +41,11 @@ class AppDrawer extends ConsumerWidget {
     return Drawer(
       width: drawerWidth,
       elevation: 0,
-      backgroundColor:
-          isDark ? const Color(0xFF0F0F13) : const Color(0xFFFAFAFC),
+      backgroundColor: isDark ? AppTheme.darkBg : AppTheme.lightBg,
       shape: Border(
         right: BorderSide(
-          color: isDark
-              ? Colors.white.withOpacity(0.07)
-              : Colors.black.withOpacity(0.06),
-          width: 0.5,
+          color: AppTheme.border(isDark),
+          width: 0.8,
         ),
       ),
       child: Column(
@@ -294,8 +291,8 @@ class AppDrawer extends ConsumerWidget {
         border: Border(
           bottom: BorderSide(
             color: isDark
-                ? Colors.white.withOpacity(0.06)
-                : Colors.black.withOpacity(0.05),
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.black.withValues(alpha: 0.05),
             width: 0.5,
           ),
         ),
@@ -312,13 +309,13 @@ class AppDrawer extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isDark
-                        ? Colors.white.withOpacity(0.1)
-                        : Colors.black.withOpacity(0.08),
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.black.withValues(alpha: 0.08),
                     width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(isDark ? 0.35 : 0.06),
+                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -346,8 +343,8 @@ class AppDrawer extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isDark
-                        ? Colors.white.withOpacity(0.06)
-                        : Colors.black.withOpacity(0.04),
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : Colors.black.withValues(alpha: 0.04),
                     width: 0.5,
                   ),
                 ),
@@ -381,11 +378,11 @@ class AppDrawer extends ConsumerWidget {
           const SizedBox(height: 14),
           Text(
             "SLLK",
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.6,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            style: AppTheme.serif(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+              color: AppTheme.textPrimary(isDark),
             ),
           ),
           const SizedBox(height: 3),
@@ -394,18 +391,19 @@ class AppDrawer extends ConsumerWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+              color: AppTheme.accent(isDark),
               fontFamilyFallback: AppTheme.fontFallbacks,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            "Sanamahi Laining Leechat Kangleipak",
+            "Sanamahee Laining Leechat Kangleipak",
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
+              fontStyle: FontStyle.italic,
               letterSpacing: -0.1,
-              color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B),
+              color: AppTheme.textSecondary(isDark),
             ),
           ),
         ],
@@ -440,28 +438,21 @@ class AppDrawer extends ConsumerWidget {
     String? badge,
     Color? accentColor,
   }) {
+    final gold = AppTheme.accent(isDark);
     final effectiveColor = accentColor ??
-        (isSelected
-            ? const Color(0xFF0284C7)
-            : isDark
-                ? const Color(0xFFA1A1AA)
-                : const Color(0xFF64748B));
+        (isSelected ? gold : AppTheme.textSecondary(isDark));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: isSelected
-            ? (isDark
-                ? const Color(0xFF0284C7).withOpacity(0.12)
-                : const Color(0xFF0284C7).withOpacity(0.08))
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        color: isSelected ? AppTheme.accentSurface(isDark) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
           },
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             child: Row(
@@ -472,9 +463,7 @@ class AppDrawer extends ConsumerWidget {
                   height: 20,
                   margin: const EdgeInsets.only(right: 10),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF0284C7)
-                        : Colors.transparent,
+                    color: isSelected ? gold : Colors.transparent,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -504,12 +493,8 @@ class AppDrawer extends ConsumerWidget {
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           letterSpacing: -0.2,
                           color: isSelected
-                              ? (isDark
-                                  ? Colors.white
-                                  : const Color(0xFF0284C7))
-                              : (isDark
-                                  ? const Color(0xFFF4F4F5)
-                                  : const Color(0xFF0F172A)),
+                              ? gold
+                              : AppTheme.textPrimary(isDark),
                         ),
                       ),
                       const SizedBox(height: 1),
@@ -535,10 +520,8 @@ class AppDrawer extends ConsumerWidget {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? const Color(0xFF0284C7)
-                          : (isDark
-                              ? const Color(0xFF22222A)
-                              : const Color(0xFFE2E8F0)),
+                          ? gold
+                          : AppTheme.elevated(isDark),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -547,10 +530,8 @@ class AppDrawer extends ConsumerWidget {
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         color: isSelected
-                            ? Colors.white
-                            : (isDark
-                                ? Colors.white70
-                                : const Color(0xFF475569)),
+                            ? (isDark ? const Color(0xFF1C1A15) : Colors.white)
+                            : AppTheme.textSecondary(isDark),
                       ),
                     ),
                   ),
@@ -563,16 +544,15 @@ class AppDrawer extends ConsumerWidget {
   }
 
   Widget _buildThemeTile(WidgetRef ref, bool isDark) {
+    final gold = AppTheme.accent(isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF15151B) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.06)
-              : Colors.black.withOpacity(0.05),
-          width: 0.5,
+          color: AppTheme.border(isDark),
+          width: 0.8,
         ),
       ),
       child: Row(
@@ -581,13 +561,13 @@ class AppDrawer extends ConsumerWidget {
             width: 30,
             height: 30,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF22222B) : const Color(0xFFF1F5F9),
+              color: AppTheme.elevated(isDark),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
               size: 16,
-              color: isDark ? const Color(0xFFF59E0B) : const Color(0xFF0284C7),
+              color: gold,
             ),
           ),
           const SizedBox(width: 10),
@@ -602,16 +582,14 @@ class AppDrawer extends ConsumerWidget {
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    color: AppTheme.textPrimary(isDark),
                   ),
                 ),
                 Text(
                   isDark ? "Dark Palette" : "Light Palette",
                   style: TextStyle(
                     fontSize: 10.5,
-                    color: isDark
-                        ? const Color(0xFF71717A)
-                        : const Color(0xFF64748B),
+                    color: AppTheme.textSecondary(isDark),
                   ),
                 ),
               ],
@@ -621,7 +599,7 @@ class AppDrawer extends ConsumerWidget {
             scale: 0.78,
             child: Switch.adaptive(
               value: isDark,
-              activeColor: const Color(0xFF0284C7),
+              activeColor: gold,
               onChanged: (val) {
                 HapticFeedback.selectionClick();
                 ref.read(themeModeProvider.notifier).setThemeMode(val);
@@ -667,16 +645,15 @@ class AppDrawer extends ConsumerWidget {
       },
     ];
 
+    final gold = AppTheme.accent(isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF15151B) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.06)
-              : Colors.black.withOpacity(0.05),
-          width: 0.5,
+          color: AppTheme.border(isDark),
+          width: 0.8,
         ),
       ),
       child: Column(
@@ -686,25 +663,26 @@ class AppDrawer extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Paper Tone Palette",
+                "PAPER TONE",
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: AppTheme.textSecondary(isDark),
                 ),
               ),
               Text(
-                _paperToneName(currentTone),
-                style: const TextStyle(
+                _paperToneName(currentTone).toUpperCase(),
+                style: TextStyle(
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF0284C7),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: gold,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: tones.map((tone) {
@@ -720,22 +698,21 @@ class AppDrawer extends ConsumerWidget {
                 child: Column(
                   children: [
                     Container(
-                      width: 28,
-                      height: 28,
+                      width: 30,
+                      height: 30,
                       decoration: BoxDecoration(
                         color: tone["color"] as Color,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isToneSelected
-                              ? const Color(0xFF0284C7)
+                              ? gold
                               : (tone["border"] as Color),
                           width: isToneSelected ? 2.2 : 1.0,
                         ),
                         boxShadow: isToneSelected
                             ? [
                                 BoxShadow(
-                                  color:
-                                      const Color(0xFF0284C7).withOpacity(0.4),
+                                  color: gold.withValues(alpha: 0.35),
                                   blurRadius: 6,
                                   offset: const Offset(0, 1),
                                 ),
@@ -750,7 +727,7 @@ class AppDrawer extends ConsumerWidget {
                                 color: (tone["id"] == "oled" ||
                                         isDark && tone["id"] == "default")
                                     ? Colors.white
-                                    : const Color(0xFF0284C7),
+                                    : gold,
                               ),
                             )
                           : null,
@@ -763,10 +740,8 @@ class AppDrawer extends ConsumerWidget {
                         fontWeight:
                             isToneSelected ? FontWeight.w700 : FontWeight.w400,
                         color: isToneSelected
-                            ? const Color(0xFF0284C7)
-                            : (isDark
-                                ? const Color(0xFF71717A)
-                                : const Color(0xFF64748B)),
+                            ? gold
+                            : AppTheme.textSecondary(isDark),
                       ),
                     ),
                   ],
@@ -790,8 +765,8 @@ class AppDrawer extends ConsumerWidget {
         border: Border(
           top: BorderSide(
             color: isDark
-                ? Colors.white.withOpacity(0.06)
-                : Colors.black.withOpacity(0.05),
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.black.withValues(alpha: 0.05),
             width: 0.5,
           ),
         ),
@@ -871,7 +846,7 @@ class AppDrawer extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              "ꯁꯂꯂꯀ SLLK (Sanamahi Laining Leechat Kangleipak • ꯁꯥꯅꯥꯃꯍꯤ  ꯂꯥꯏꫫꯅꯡ  ꯂꯤꯆꯠ ꫰  ꯀꯪꯂꯩꯄꯥꯛ) is a digital publication and e-library designed to read, preserve, and celebrate indigenous Manipuri literature, ancient Puya manuscripts, and cultural essays in both Meetei Mayek and English scripts.",
+              "ꯁꯂꯂꯀ SLLK (Sanamahee Laining Leechat Kangleipak • ꯁꯥꯅꯥꯃꯍꯤ  ꯂꯥꯏꫫꯅꯡ  ꯂꯤꯆꯠ ꫰  ꯀꯪꯂꯩꯄꯥꯛ) is a digital publication and e-library designed to read, preserve, and celebrate indigenous Manipuri literature, ancient Puya manuscripts, and cultural essays in both Meetei Mayek and English scripts.",
               style: TextStyle(fontSize: 13, height: 1.5),
             ),
             const SizedBox(height: 12),

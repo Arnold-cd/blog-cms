@@ -7,6 +7,8 @@ class CacheService {
   static const String _keyPostsManifest = "sllk_cached_posts_manifest";
   static const String _keyLibraryManifest = "sllk_cached_library_manifest";
   static const String _keyBookmarks = "sllk_bookmarked_ids";
+  static const String _keyPinnedPosts = "sllk_pinned_post_ids";
+  static const int maxPinnedPosts = 3;
   static const String _keyThemeMode = "sllk_theme_mode";
   static const String _keyFontSize = "sllk_font_size_scale";
 
@@ -87,6 +89,28 @@ class CacheService {
       current.add(postId);
     }
     await prefs.setStringList(_keyBookmarks, current.toList());
+  }
+
+  /// Pinned articles management (max 3 pinned locally)
+  static Future<List<String>> getPinnedPosts() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(_keyPinnedPosts) ?? [];
+  }
+
+  static Future<bool> togglePinnedPost(String postId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final current = List<String>.from(await getPinnedPosts());
+    if (current.contains(postId)) {
+      current.remove(postId);
+      await prefs.setStringList(_keyPinnedPosts, current);
+      return true;
+    }
+    if (current.length >= maxPinnedPosts) {
+      return false;
+    }
+    current.insert(0, postId);
+    await prefs.setStringList(_keyPinnedPosts, current);
+    return true;
   }
 
   /// Theme preference
