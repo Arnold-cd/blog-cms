@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ class AdService {
   static final AdService instance = AdService._();
 
   bool _isInitialized = false;
+  Future<void>? _initFuture;
   bool _isAdFree = false;
   bool get isAdFree => _isAdFree;
 
@@ -70,21 +72,29 @@ class AdService {
   static String get rewardedAdUnitId =>
       kDebugMode ? testRewardedAdUnitId : productionRewardedAdUnitId;
 
-  /// Initialize AdMob SDK
-  Future<void> initialize() async {
-    if (_isInitialized) return;
+  /// Initialize AdMob SDK (safe to call multiple times; deduplicates in-flight init)
+  Future<void> initialize() {
+    if (_isInitialized) return Future.value();
+    return _initFuture ??= _doInitialize();
+  }
+
+  /// Ensures AdMob SDK initialization has completed before loading an ad
+  Future<void> ensureInitialized() => initialize();
+
+  Future<void> _doInitialize() async {
     try {
-      await MobileAds.instance.initialize();
-      // Enforce family-friendly rating (PG) to block sensitive/mature/suggestive ads
+      // Enforce teen-and-under rating (T) to block mature/MA ads while keeping healthy fill
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
-          maxAdContentRating: MaxAdContentRating.pg,
+          maxAdContentRating: MaxAdContentRating.t,
         ),
       );
+      await MobileAds.instance.initialize();
       _isInitialized = true;
       // Preload rewarded video ad for the free 1-hour ad-free pass (Option 2)
       loadRewardedAd();
     } catch (e) {
+      _initFuture = null;
       debugPrint('[AdService] Initialization error: $e');
     }
   }
@@ -200,8 +210,12 @@ class BannerAdWidget extends StatefulWidget {
 }
 
 class _BannerAdWidgetState extends State<BannerAdWidget> {
+  static const int _maxRetries = 3;
+
   BannerAd? _bannerAd;
   bool _isLoaded = false;
+  int _retryCount = 0;
+  Timer? _retryTimer;
 
   @override
   void initState() {
@@ -209,15 +223,19 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     _loadAd();
   }
 
-  void _loadAd() {
+  Future<void> _loadAd() async {
     if (AdService.instance.isAdFree) return;
+    await AdService.instance.ensureInitialized();
+    if (!mounted || AdService.instance.isAdFree) return;
 
+    _bannerAd?.dispose();
     _bannerAd = BannerAd(
       adUnitId: AdService.bannerAdUnitId,
       size: widget.adSize,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          _retryCount = 0;
           if (mounted) {
             setState(() {
               _isLoaded = true;
@@ -234,6 +252,15 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
               _isLoaded = false;
             });
           }
+          if (mounted &&
+              !AdService.instance.isAdFree &&
+              _retryCount < _maxRetries) {
+            _retryCount++;
+            _retryTimer?.cancel();
+            _retryTimer = Timer(Duration(seconds: 15 * _retryCount), () {
+              if (mounted) _loadAd();
+            });
+          }
         },
       ),
     );
@@ -243,6 +270,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }
