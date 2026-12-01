@@ -10,6 +10,11 @@
 -dontwarn com.android.billingclient.**
 -dontwarn com.google.android.gms.internal.play_billing.**
 
+# Google Play In-App Updates (Play Core)
+-keep class com.google.android.play.core.appupdate.** { *; }
+-keep class com.google.android.play.core.install.** { *; }
+-dontwarn com.google.android.play.core.**
+
 # Flutter PDFView & AndroidPdfViewer
 -keep class io.endigo.plugins.pdfviewflutter.** { *; }
 -keep class com.github.barteksc.pdfviewer.** { *; }

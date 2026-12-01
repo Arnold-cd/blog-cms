@@ -5,11 +5,13 @@ import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:in_app_update/in_app_update.dart";
 import "package:upgrader/upgrader.dart";
 import "../providers/app_providers.dart";
 import "../providers/library_providers.dart";
 import "../providers/monetization_provider.dart";
 import "../services/ad_service.dart";
+import "../services/notification_service.dart";
 import "../theme/app_theme.dart";
 import "../widgets/app_drawer.dart";
 import "bookmarks_screen.dart";
@@ -33,6 +35,55 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     BookmarksScreen(),
     SettingsScreen(),
   ];
+
+  late final Upgrader _iosUpgrader = Upgrader(
+    durationUntilAlertAgain: const Duration(days: 3),
+    debugLogging: kDebugMode,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb && Platform.isAndroid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkAndroidUpdate();
+      });
+    }
+  }
+
+  Future<void> _checkAndroidUpdate() async {
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      if (info.updateAvailability != UpdateAvailability.updateAvailable &&
+          info.updateAvailability !=
+              UpdateAvailability.developerTriggeredUpdateInProgress) {
+        return;
+      }
+
+      if (info.flexibleUpdateAllowed) {
+        final result = await InAppUpdate.startFlexibleUpdate();
+        if (result == AppUpdateResult.success && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text("An update is ready to install."),
+              duration: const Duration(seconds: 8),
+              action: SnackBarAction(
+                label: "Restart",
+                onPressed: () {
+                  InAppUpdate.completeFlexibleUpdate().catchError((_) {});
+                },
+              ),
+            ),
+          );
+        }
+      } else if (info.immediateUpdateAllowed) {
+        await InAppUpdate.performImmediateUpdate();
+      }
+    } catch (e) {
+      // Expected on debug/sideloaded builds not installed from Google Play
+      debugPrint("[InAppUpdate] Update check skipped: $e");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,11 +211,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ),
     );
 
-    if (!kIsWeb && Platform.isAndroid) {
+    if (!kIsWeb && Platform.isIOS) {
       return UpgradeAlert(
-        upgrader: Upgrader(
-          durationUntilAlertAgain: const Duration(days: 3),
-        ),
+        upgrader: _iosUpgrader,
+        navigatorKey: NotificationService.instance.navigatorKey,
         child: scaffold,
       );
     }
