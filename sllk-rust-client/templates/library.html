@@ -63,7 +63,7 @@
         <div>
           <div class="eyebrow">Manuscript Repository</div>
           <h1 class="page-title">Digital Library &amp; <em class="ed-hero-em">Historical Puyas</em></h1>
-          <p class="page-lead">Digitized books, archival treatises, and historical documents available to read online or download.</p>
+          <p class="page-lead">Digitized books, archival treatises, and historical documents available to read online.</p>
         </div>
         <div class="header-metrics">
           <div class="metric-item"><strong style="font-family:var(--font-serif);font-size:1.35rem;">{{ total_pdfs }}</strong> Manuscripts</div>
@@ -135,9 +135,6 @@
         <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:10px;">{{ doc.author }}</div>
         <div class="ed-book-actions" style="margin-top:auto;">
           <a href="/library/{{ doc.id }}" class="btn btn-sm btn-primary btn-main">Read</a>
-          <a href="/library/{{ doc.id }}/pdf" class="ed-dl-circle" target="_blank" rel="noopener" title="Download PDF" aria-label="Download {{ doc.title }}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </a>
         </div>
       </article>
       {% endfor %}

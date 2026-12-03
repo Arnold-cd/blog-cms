@@ -397,7 +397,7 @@
             <div class="ed-eyebrow">The Archive Shelf</div>
             <h2 class="ed-section-title">Manuscripts &amp; books, page by page.</h2>
             <p style="margin:6px 0 0;font-size:0.86rem;color:var(--text-secondary);">
-              Fast in-browser reader, no sign-up. Download any PDF to keep offline.
+              Fast in-browser manuscript reader, no sign-up required.
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -443,9 +443,6 @@
             <p class="ed-book-desc">{{ doc.description }}</p>
             <div class="ed-book-actions">
               <a href="/library/{{ doc.id }}" class="btn btn-sm btn-primary btn-main">Read</a>
-              <a href="/library/{{ doc.id }}/pdf" class="ed-dl-circle" target="_blank" rel="noopener" title="Download PDF" aria-label="Download {{ doc.title }}">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </a>
             </div>
           </article>
           {% endfor %}

@@ -80,7 +80,6 @@
             {% if is_gdrive %}
             <button type="button" class="btn btn-sm" id="toggle-preview-mode">Drive Embed</button>
             {% endif %}
-            <a href="{{ stream_url }}" class="btn btn-sm btn-gold btn-pill" target="_blank" rel="noopener">Download PDF</a>
           </div>
         </div>
 
@@ -132,7 +131,6 @@
             </li>
           </ul>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
-            <a href="{{ stream_url }}" class="btn btn-sm btn-primary" target="_blank" rel="noopener" style="width:100%;">Open Fullscreen / Save</a>
             <a href="/library" class="btn btn-sm" style="width:100%;">&larr; Back to Library</a>
           </div>
         </section>
@@ -227,7 +225,7 @@
         statusEl.textContent = pdfDoc.numPages + " pages";
         await renderInitialPages();
       } catch (err) {
-        statusEl.textContent = "Inline stream unavailable — use Download PDF or Drive Embed.";
+        statusEl.textContent = "Inline stream unavailable — use Drive Embed.";
         const gdrive = document.getElementById("gdrive-iframe");
         if (gdrive) {
           container.style.display = "none";
