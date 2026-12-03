@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=19" />
+  <link rel="stylesheet" href="/styles.css?v=23" />
   <script>
     (function () {
       var mode = "system";
@@ -278,6 +278,30 @@
           tocList.appendChild(li);
         });
       }
+
+      // Click-to-play privacy-enhanced YouTube embeds inside articles
+      document.querySelectorAll(".yt-embed-card").forEach(function (card) {
+        var btn = card.querySelector(".yt-play-btn");
+        var stage = card.querySelector(".yt-embed-stage");
+        if (!btn || !stage) return;
+        btn.addEventListener("click", function () {
+          var id = card.getAttribute("data-yt-id") || "";
+          if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+          var start = card.getAttribute("data-yt-start");
+          var src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+          if (start && /^[0-9]+$/.test(start)) {
+            src += "&start=" + start;
+          }
+          var iframe = document.createElement("iframe");
+          iframe.src = src;
+          iframe.title = "Embedded YouTube video";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.allowFullscreen = true;
+          stage.innerHTML = "";
+          stage.appendChild(iframe);
+        });
+      });
     })();
   </script>
   <aside class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie preferences">

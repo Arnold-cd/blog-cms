@@ -110,7 +110,7 @@ pub async fn security_headers_middleware(req: Request, next: Next) -> Response {
              font-src 'self' https://fonts.gstatic.com; \
              img-src 'self' https: data:; \
              connect-src 'self' https://cdn.jsdelivr.net; \
-             frame-src https://drive.google.com; \
+             frame-src https://drive.google.com https://www.youtube-nocookie.com https://www.youtube.com; \
              object-src 'none'; \
              base-uri 'self'; \
              frame-ancestors 'none'",
