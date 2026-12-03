@@ -15,6 +15,7 @@ pub struct AppConfig {
     pub sync_interval_secs: u64,
     pub site_title: String,
     pub site_description: String,
+    pub site_url: String,
     pub upi_id: Option<String>,
     pub upi_name: String,
     pub upi_note: String,
@@ -53,6 +54,10 @@ impl AppConfig {
             "Indigenous literature, historical chronicles (Puyas), philosophical articles, and digitized manuscripts."
                 .to_string()
         });
+        let site_url = get_var("SITE_URL")
+            .unwrap_or_else(|| "https://sllk.org".to_string())
+            .trim_end_matches('/')
+            .to_string();
         let upi_id = get_var("SUPPORT_UPI_ID");
         let upi_name =
             get_var("SUPPORT_UPI_NAME").unwrap_or_else(|| "SLLK Cultural Archive".to_string());
@@ -71,6 +76,7 @@ impl AppConfig {
             sync_interval_secs,
             site_title,
             site_description,
+            site_url,
             upi_id,
             upi_name,
             upi_note,

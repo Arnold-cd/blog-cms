@@ -1,0 +1,16 @@
+{% include "_favicons.html" %}
+  <link rel="canonical" href="{{ seo.canonical_url }}" />
+  <meta property="og:site_name" content="{{ site_title }}" />
+  <meta property="og:type" content="{{ seo.og_type }}" />
+  <meta property="og:url" content="{{ seo.canonical_url }}" />
+  <meta property="og:title" content="{{ seo.title }}" />
+  <meta property="og:description" content="{{ seo.description }}" />
+  <meta property="og:image" content="{{ seo.image_url }}" />
+  <meta property="og:image:alt" content="{{ seo.image_alt }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ seo.title }}" />
+  <meta name="twitter:description" content="{{ seo.description }}" />
+  <meta name="twitter:image" content="{{ seo.image_url }}" />
+  {% if !seo.json_ld.is_empty() %}
+  <script type="application/ld+json">{{ seo.json_ld|safe }}</script>
+  {% endif %}

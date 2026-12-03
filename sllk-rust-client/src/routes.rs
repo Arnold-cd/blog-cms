@@ -95,11 +95,63 @@ pub struct Pagination {
     pub pages: Vec<PageLink>,
 }
 
+#[derive(Clone, Debug)]
+pub struct SeoMeta {
+    pub title: String,
+    pub description: String,
+    pub canonical_url: String,
+    pub og_type: String,
+    pub image_url: String,
+    pub image_alt: String,
+    pub json_ld: String,
+}
+
+impl SeoMeta {
+    fn from_config(
+        cfg: &crate::config::AppConfig,
+        path: &str,
+        title: String,
+        description: String,
+        og_type: &str,
+        image_override: Option<&str>,
+        image_alt: String,
+        json_ld: String,
+    ) -> Self {
+        let base = cfg.site_url.trim_end_matches('/');
+        let clean_path = if path.starts_with('/') {
+            path.to_string()
+        } else {
+            format!("/{path}")
+        };
+        let canonical_url = if clean_path == "/" {
+            format!("{base}/")
+        } else {
+            format!("{base}{clean_path}")
+        };
+        let default_thumb = format!("{base}/assets/og-thumbnail.png");
+        let image_url = match image_override.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(u) if u.starts_with("https://") || u.starts_with("http://") => u.to_string(),
+            Some(u) if u.starts_with('/') => format!("{base}{u}"),
+            _ => default_thumb,
+        };
+        Self {
+            title,
+            description,
+            canonical_url,
+            og_type: og_type.to_string(),
+            image_url,
+            image_alt,
+            json_ld,
+        }
+    }
+}
+
 #[derive(Template)]
 #[template(path = "home.html")]
 struct HomeTemplate {
     site_title: String,
     site_description: String,
+    seo: SeoMeta,
     featured_post: Option<BlogPost>,
     preview_posts: Vec<BlogPost>,
     preview_pdfs: Vec<PdfDocument>,
@@ -116,6 +168,7 @@ struct HomeTemplate {
 struct ArticlesTemplate {
     site_title: String,
     site_description: String,
+    seo: SeoMeta,
     posts: Vec<BlogPost>,
     categories: Vec<CategoryLink>,
     active_category: String,
@@ -145,6 +198,7 @@ pub struct ConsentPayload {
 #[template(path = "article.html")]
 struct ArticleTemplate {
     site_title: String,
+    seo: SeoMeta,
     post: BlogPost,
     encoded_category: String,
     script_mode: String,
@@ -159,6 +213,7 @@ struct ArticleTemplate {
 struct LibraryTemplate {
     site_title: String,
     site_description: String,
+    seo: SeoMeta,
     documents: Vec<PdfDocument>,
     categories: Vec<CategoryLink>,
     active_category: String,
@@ -171,6 +226,7 @@ struct LibraryTemplate {
 #[template(path = "pdf_viewer.html")]
 struct PdfViewerTemplate {
     site_title: String,
+    seo: SeoMeta,
     doc: PdfDocument,
     stream_url: String,
     is_gdrive: bool,
@@ -182,6 +238,7 @@ struct PdfViewerTemplate {
 struct SupportTemplate {
     site_title: String,
     site_description: String,
+    seo: SeoMeta,
     upi_pay_url: String,
 }
 
@@ -213,6 +270,7 @@ pub struct TransliterateResponse {
 #[template(path = "script.html")]
 struct ScriptTemplate {
     site_title: String,
+    seo: SeoMeta,
     core_18: Vec<GlyphEntry>,
     lom_9: Vec<GlyphEntry>,
     lolsum_10: Vec<GlyphEntry>,
@@ -285,6 +343,69 @@ pub async fn donation_qr_png() -> impl IntoResponse {
             (CACHE_CONTROL, "public, max-age=86400"),
         ],
         include_bytes!("../static/donation_qr.png").as_slice(),
+    )
+}
+
+pub async fn og_thumbnail_png() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/png"),
+            (CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        include_bytes!("../static/og-thumbnail.png").as_slice(),
+    )
+}
+
+pub async fn favicon_svg() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/svg+xml; charset=utf-8"),
+            (CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        include_str!("../static/favicon.svg"),
+    )
+}
+
+pub async fn favicon_ico() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/x-icon"),
+            (CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        include_bytes!("../static/favicon.ico").as_slice(),
+    )
+}
+
+pub async fn apple_touch_icon_png() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/png"),
+            (CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        include_bytes!("../static/apple-touch-icon.png").as_slice(),
+    )
+}
+
+pub async fn robots_txt(State(state): State<AppState>) -> impl IntoResponse {
+    let body = build_robots_txt(&state.cms.config.site_url);
+    (
+        [
+            (CONTENT_TYPE, "text/plain; charset=utf-8"),
+            (CACHE_CONTROL, "public, max-age=3600"),
+        ],
+        body,
+    )
+}
+
+pub async fn sitemap_xml(State(state): State<AppState>) -> impl IntoResponse {
+    let snap = state.cms.snapshot();
+    let xml = build_sitemap_xml(&state.cms.config.site_url, &snap.posts, &snap.library);
+    (
+        [
+            (CONTENT_TYPE, "application/xml; charset=utf-8"),
+            (CACHE_CONTROL, "public, max-age=300, s-maxage=1800"),
+        ],
+        xml,
     )
 }
 
@@ -423,8 +544,27 @@ pub async fn stats_page(
 }
 
 pub async fn script_studio(State(state): State<AppState>) -> Response {
+    let cfg = &state.cms.config;
+    let desc = "Complete Meetei Mayek Unicode reference (U+ABC0..U+ABFF, U+AAE0..U+AAFF), Pukok Eeyek QWERTY keymap, Cheishing Thiba numerals, and Cheitap 37-letter matrix.".to_string();
+    let seo = SeoMeta::from_config(
+        cfg,
+        "/script",
+        format!("Meetei Mayek Linguistic Studio — {}", cfg.site_title),
+        desc.clone(),
+        "website",
+        None,
+        format!("{} — Meetei Mayek Linguistic Studio", cfg.site_title),
+        safe_json_ld(&serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": format!("Meetei Mayek Linguistic Studio — {}", cfg.site_title),
+            "description": desc,
+            "url": format!("{}/script", cfg.site_url),
+        })),
+    );
     render_html(ScriptTemplate {
-        site_title: state.cms.config.site_title.clone(),
+        site_title: cfg.site_title.clone(),
+        seo,
         core_18: core_18(),
         lom_9: lom_9(),
         lolsum_10: lolsum_10(),
@@ -461,9 +601,21 @@ pub async fn support_page(State(state): State<AppState>) -> Response {
         )
     };
 
+    let cfg = &state.cms.config;
+    let seo = SeoMeta::from_config(
+        cfg,
+        "/support",
+        format!("Support SLLK — {}", cfg.site_title),
+        cfg.site_description.clone(),
+        "website",
+        None,
+        format!("{} — Support SLLK", cfg.site_title),
+        String::new(),
+    );
     render_html(SupportTemplate {
-        site_title: state.cms.config.site_title.clone(),
-        site_description: state.cms.config.site_description.clone(),
+        site_title: cfg.site_title.clone(),
+        site_description: cfg.site_description.clone(),
+        seo,
         upi_pay_url,
     })
 }
@@ -525,9 +677,32 @@ pub async fn home(State(state): State<AppState>) -> Response {
     };
 
     let live = state.analytics.public_stats();
+    let cfg = &state.cms.config;
+    let seo = SeoMeta::from_config(
+        cfg,
+        "/",
+        cfg.site_title.clone(),
+        cfg.site_description.clone(),
+        "website",
+        None,
+        format!("{} — Kanglasha Emblem", cfg.site_title),
+        safe_json_ld(&serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": cfg.site_title,
+            "description": cfg.site_description,
+            "url": format!("{}/", cfg.site_url),
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": format!("{}/articles?q={{search_term_string}}", cfg.site_url),
+                "query-input": "required name=search_term_string"
+            }
+        })),
+    );
     render_html(HomeTemplate {
-        site_title: state.cms.config.site_title.clone(),
-        site_description: state.cms.config.site_description.clone(),
+        site_title: cfg.site_title.clone(),
+        site_description: cfg.site_description.clone(),
+        seo,
         featured_post,
         preview_posts,
         preview_pdfs,
@@ -633,9 +808,21 @@ pub async fn articles_index(
         &q,
     );
 
+    let cfg = &state.cms.config;
+    let seo = SeoMeta::from_config(
+        cfg,
+        "/articles",
+        format!("Articles — {}", cfg.site_title),
+        cfg.site_description.clone(),
+        "website",
+        None,
+        format!("{} — Articles Archive", cfg.site_title),
+        String::new(),
+    );
     render_html(ArticlesTemplate {
-        site_title: state.cms.config.site_title.clone(),
-        site_description: state.cms.config.site_description.clone(),
+        site_title: cfg.site_title.clone(),
+        site_description: cfg.site_description.clone(),
+        seo,
         posts: paged_posts,
         categories: build_category_links(&snap.post_categories),
         active_category,
@@ -686,9 +873,55 @@ pub async fn article_detail(
         .cloned()
         .collect();
 
+    let cfg = &state.cms.config;
+    let encoded_id = percent_encode_query(&post.id);
+    let article_path = format!("/articles/{encoded_id}");
+    let fallback_thumb = format!("{}/assets/og-thumbnail.png", cfg.site_url);
+    let seo = SeoMeta::from_config(
+        cfg,
+        &article_path,
+        format!("{} — {}", post.title, cfg.site_title),
+        if post.summary.trim().is_empty() {
+            cfg.site_description.clone()
+        } else {
+            post.summary.clone()
+        },
+        "article",
+        Some(post.thumbnail_url.as_str()),
+        post.title.clone(),
+        safe_json_ld(&serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": post.title,
+            "description": post.summary,
+            "datePublished": post.date,
+            "inLanguage": post.language,
+            "image": if post.thumbnail_url.trim().is_empty() {
+                fallback_thumb
+            } else {
+                post.thumbnail_url.clone()
+            },
+            "author": {
+                "@type": "Person",
+                "name": if post.author.trim().is_empty() {
+                    "SLLK"
+                } else {
+                    post.author.as_str()
+                }
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "SLLK",
+                "url": cfg.site_url,
+            },
+            "mainEntityOfPage": format!("{}{}", cfg.site_url, article_path),
+        })),
+    );
+
     let encoded_category = percent_encode_query(&post.category);
     render_html(ArticleTemplate {
-        site_title: state.cms.config.site_title.clone(),
+        site_title: cfg.site_title.clone(),
+        seo,
         post,
         encoded_category,
         script_mode: script.as_str().to_string(),
@@ -733,9 +966,21 @@ pub async fn library_index(
         &q,
     );
 
+    let cfg = &state.cms.config;
+    let seo = SeoMeta::from_config(
+        cfg,
+        "/library",
+        format!("Digital Library — {}", cfg.site_title),
+        cfg.site_description.clone(),
+        "website",
+        None,
+        format!("{} — Digital Library", cfg.site_title),
+        String::new(),
+    );
     render_html(LibraryTemplate {
-        site_title: state.cms.config.site_title.clone(),
-        site_description: state.cms.config.site_description.clone(),
+        site_title: cfg.site_title.clone(),
+        site_description: cfg.site_description.clone(),
+        seo,
         documents: paged_docs,
         categories: build_category_links(&snap.library_categories),
         active_category,
@@ -761,8 +1006,49 @@ pub async fn library_viewer(
         .map(|gid| format!("https://drive.google.com/file/d/{gid}/preview"))
         .unwrap_or_default();
 
+    let cfg = &state.cms.config;
+    let encoded_id = percent_encode_query(&doc.id);
+    let viewer_path = format!("/library/{encoded_id}");
+    let fallback_thumb = format!("{}/assets/og-thumbnail.png", cfg.site_url);
+    let seo = SeoMeta::from_config(
+        cfg,
+        &viewer_path,
+        format!("{} — {}", doc.title, cfg.site_title),
+        if doc.description.trim().is_empty() {
+            cfg.site_description.clone()
+        } else {
+            doc.description.clone()
+        },
+        "book",
+        Some(doc.cover_url.as_str()),
+        doc.title.clone(),
+        safe_json_ld(&serde_json::json!({
+            "@context": "https://schema.org",
+            "@type": "Book",
+            "name": doc.title,
+            "description": doc.description,
+            "inLanguage": doc.language,
+            "datePublished": doc.published_date,
+            "image": if doc.cover_url.trim().is_empty() {
+                fallback_thumb
+            } else {
+                doc.cover_url.clone()
+            },
+            "author": {
+                "@type": "Person",
+                "name": if doc.author.trim().is_empty() {
+                    "SLLK"
+                } else {
+                    doc.author.as_str()
+                }
+            },
+            "url": format!("{}{}", cfg.site_url, viewer_path),
+        })),
+    );
+
     render_html(PdfViewerTemplate {
-        site_title: state.cms.config.site_title.clone(),
+        site_title: cfg.site_title.clone(),
+        seo,
         doc,
         stream_url,
         is_gdrive,
@@ -1022,4 +1308,128 @@ fn extract_gdrive_id(url: &str) -> Option<&str> {
         }
     }
     None
+}
+
+fn safe_json_ld(value: &serde_json::Value) -> String {
+    serde_json::to_string(value)
+        .unwrap_or_default()
+        .replace('<', "\\u003c")
+}
+
+fn escape_xml(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+fn is_iso_date(raw: &str) -> bool {
+    let bytes = raw.trim().as_bytes();
+    bytes.len() >= 10
+        && bytes[0..4].iter().all(u8::is_ascii_digit)
+        && bytes[4] == b'-'
+        && bytes[5..7].iter().all(u8::is_ascii_digit)
+        && bytes[7] == b'-'
+        && bytes[8..10].iter().all(u8::is_ascii_digit)
+}
+
+pub fn build_robots_txt(site_url: &str) -> String {
+    let base = site_url.trim_end_matches('/');
+    format!(
+        "User-agent: *\nAllow: /\nDisallow: /stats\nDisallow: /api/\nDisallow: /webhook/\nDisallow: /consent\n\nSitemap: {base}/sitemap.xml\n"
+    )
+}
+
+pub fn build_sitemap_xml(site_url: &str, posts: &[BlogPost], library: &[PdfDocument]) -> String {
+    let base = site_url.trim_end_matches('/');
+    let mut xml = String::with_capacity(4096);
+    xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    xml.push_str("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+
+    let static_pages = [
+        ("/", "daily", "1.0"),
+        ("/articles", "daily", "0.9"),
+        ("/library", "daily", "0.9"),
+        ("/script", "monthly", "0.8"),
+        ("/support", "monthly", "0.5"),
+    ];
+
+    for (path, freq, prio) in static_pages {
+        let loc = escape_xml(&format!("{base}{path}"));
+        xml.push_str(&format!(
+            "  <url><loc>{loc}</loc><changefreq>{freq}</changefreq><priority>{prio}</priority></url>\n"
+        ));
+    }
+
+    for post in posts {
+        let encoded_id = percent_encode_query(&post.id);
+        let loc = escape_xml(&format!("{base}/articles/{encoded_id}"));
+        let date_part = post.date.trim();
+        let lastmod = if is_iso_date(date_part) {
+            format!("<lastmod>{}</lastmod>", &date_part[..10])
+        } else {
+            String::new()
+        };
+        xml.push_str(&format!(
+            "  <url><loc>{loc}</loc>{lastmod}<changefreq>weekly</changefreq><priority>0.8</priority></url>\n"
+        ));
+    }
+
+    for doc in library {
+        let encoded_id = percent_encode_query(&doc.id);
+        let loc = escape_xml(&format!("{base}/library/{encoded_id}"));
+        let date_part = doc.published_date.trim();
+        let lastmod = if is_iso_date(date_part) {
+            format!("<lastmod>{}</lastmod>", &date_part[..10])
+        } else {
+            String::new()
+        };
+        xml.push_str(&format!(
+            "  <url><loc>{loc}</loc>{lastmod}<changefreq>monthly</changefreq><priority>0.7</priority></url>\n"
+        ));
+    }
+
+    xml.push_str("</urlset>\n");
+    xml
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn robots_and_sitemap_include_canonical_routes_and_escape_xml() {
+        let robots = build_robots_txt("https://sllk.org/");
+        assert!(robots.contains("Sitemap: https://sllk.org/sitemap.xml"));
+        assert!(robots.contains("Disallow: /stats"));
+
+        let post = BlogPost {
+            id: "a&b".to_string(),
+            title: "Title <script>".to_string(),
+            summary: "Summary".to_string(),
+            date: "2026-12-03T10:00:00Z".to_string(),
+            author: "Author".to_string(),
+            category: "History".to_string(),
+            thumbnail_url: String::new(),
+            content_url: String::new(),
+            reading_time_min: 3,
+            language: "en".to_string(),
+            featured: false,
+        };
+        let xml = build_sitemap_xml("https://sllk.org", &[post], &[]);
+        assert!(xml.contains("<loc>https://sllk.org/</loc>"));
+        assert!(xml.contains("<loc>https://sllk.org/articles/a%26b</loc>"));
+        assert!(xml.contains("<lastmod>2026-12-03</lastmod>"));
+
+        let escaped = safe_json_ld(&serde_json::json!({ "title": "</script><script>" }));
+        assert!(!escaped.contains("</script>"));
+    }
 }

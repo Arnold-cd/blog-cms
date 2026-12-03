@@ -379,7 +379,11 @@ pub async fn analytics_middleware(
         && !path.starts_with("/api/")
         && path != "/health"
         && path != "/stats"
-        && path != "/favicon.ico";
+        && path != "/robots.txt"
+        && path != "/sitemap.xml"
+        && path != "/favicon.ico"
+        && path != "/favicon.svg"
+        && path != "/apple-touch-icon.png";
 
     let consent = req
         .headers()

@@ -75,10 +75,16 @@ async fn main() {
             post(routes::consent_cookie).layer(DefaultBodyLimit::max(4096)),
         )
         .route("/assets/donation-qr.png", get(routes::donation_qr_png))
+        .route("/assets/og-thumbnail.png", get(routes::og_thumbnail_png))
         .route("/assets/kanglasha.svg", get(routes::kanglasha_svg))
         .route("/assets/kanglasha-mark.svg", get(routes::kanglasha_mark_svg))
         .route("/assets/meetei-cosmos.svg", get(routes::meetei_cosmos_svg))
         .route("/assets/sllk-banner.svg", get(routes::sllk_banner_svg))
+        .route("/favicon.svg", get(routes::favicon_svg))
+        .route("/favicon.ico", get(routes::favicon_ico))
+        .route("/apple-touch-icon.png", get(routes::apple_touch_icon_png))
+        .route("/robots.txt", get(routes::robots_txt))
+        .route("/sitemap.xml", get(routes::sitemap_xml))
         .route("/fonts/PukokEeyek.otf", get(routes::font_pukok))
         .route(
             "/fonts/NotoSansMeeteiMayek-Regular.ttf",
