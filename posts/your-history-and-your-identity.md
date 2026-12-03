@@ -5,7 +5,7 @@ summary: "DISCOVERY OF KANGLEIPAK 8 Your HISTOTY and your IDENTITY"
 date: "2026-12-03"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "././images/1000220295-200kb.jpg"
+thumbnail: "images/fb-img-1796274525403.jpg"
 language: "en"
 featured: false
 ---
