@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Visitor Analytics — {{ site_title }}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <script>
+    (function () {
+      var mode = "system";
+      try { mode = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var resolved = mode === "system" ? (sysDark ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.setAttribute("data-theme-mode", mode);
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">
+        <span class="brand-mark brand-mark--gold" aria-hidden="true">
+          <span class="brand-kanglasha-mask"></span>
+        </span>
+        <span>SLLK</span>
+        <span class="brand-sub">Analytics</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/articles" class="nav-link">Articles</a>
+          <a href="/library" class="nav-link">Library</a>
+          <a href="/script" class="nav-link">Script</a>
+          <a href="/support" class="nav-link">Support</a>
+        </nav>
+
+        <div class="theme-segment" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-option" data-set-theme="light" title="Light mode" aria-label="Light mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="dark" title="Dark mode" aria-label="Dark mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="system" title="System theme" aria-label="System theme">
+            <svg width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+        </div>
+
+        <a href="/articles" class="nav-cta-pill">Archive</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div class="page-header-inner">
+        <div>
+          <div class="eyebrow">Privacy-First Telemetry</div>
+          <h1 class="page-title">Visitor <em class="ed-hero-em">Analytics</em></h1>
+          <p class="page-lead">Aggregate page views and daily salted visitor counts. Zero raw IPs or personal data are stored.</p>
+        </div>
+        <div class="header-metrics">
+          <div class="metric-item"><strong>{{ total_views }}</strong> Total Views</div>
+          <div class="metric-item"><strong>{{ today_views }}</strong> Today Views</div>
+          <div class="metric-item"><strong>{{ today_uniques }}</strong> Today Unique</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="library-grid" style="margin-top:26px;">
+      <section class="rail-card">
+        <h2 class="rail-title">Top Pages</h2>
+        {% if top_pages.is_empty() %}
+        <p style="margin:0;color:var(--text-muted);font-size:0.86rem;">No page views recorded yet.</p>
+        {% else %}
+        <ul class="info-list">
+          {% for item in top_pages %}
+          <li class="info-row">
+            <span class="info-label" style="overflow:hidden;text-overflow:ellipsis;">{{ item.0 }}</span>
+            <span class="info-val">{{ item.1 }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+
+      <section class="rail-card">
+        <h2 class="rail-title">Recent Days (UTC) — {{ today_date }}</h2>
+        {% if recent_days.is_empty() %}
+        <p style="margin:0;color:var(--text-muted);font-size:0.86rem;">No daily history yet.</p>
+        {% else %}
+        <ul class="info-list">
+          {% for day in recent_days %}
+          <li class="info-row">
+            <span class="info-label">{{ day.0 }}</span>
+            <span class="info-val">{{ day.1 }} views &middot; {{ day.2 }} unique</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+    </div>
+
+    {% if !top_referrers.is_empty() %}
+    <section class="rail-card" style="margin-top:20px;">
+      <h2 class="rail-title">Top Referrers</h2>
+      <ul class="info-list">
+        {% for rf in top_referrers %}
+        <li class="info-row">
+          <span class="info-label">{{ rf.0 }}</span>
+          <span class="info-val">{{ rf.1 }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      function applyTheme(mode) {
+        var resolved = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-mode", mode);
+        try { localStorage.setItem("sllk_theme_mode", mode); } catch (e) {}
+        document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+          var active = btn.getAttribute("data-set-theme") === mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      var saved = "system";
+      try { saved = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      applyTheme(saved);
+      document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyTheme(btn.getAttribute("data-set-theme")); });
+      });
+    })();
+  </script>
+</body>
+</html>

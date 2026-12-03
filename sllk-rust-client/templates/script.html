@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meetei Mayek Linguistic Studio — {{ site_title }}</title>
+  <meta name="description" content="Complete Meetei Mayek Unicode reference (U+ABC0..U+ABFF, U+AAE0..U+AAFF), Pukok Eeyek QWERTY keymap, Cheishing Thiba numerals, and Cheitap 37-letter matrix." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <script>
+    (function () {
+      var mode = "system";
+      try { mode = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var resolved = mode === "system" ? (sysDark ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.setAttribute("data-theme-mode", mode);
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">
+        <span class="brand-mark brand-mark--gold" aria-hidden="true">
+          <span class="brand-kanglasha-mask"></span>
+        </span>
+        <span>SLLK</span>
+        <span class="brand-sub">Cultural Archive &middot; Kangleipak</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/articles" class="nav-link">Articles</a>
+          <a href="/library" class="nav-link">Library</a>
+          <a href="/script" class="nav-link active">Script</a>
+          <a href="/support" class="nav-link">Support</a>
+        </nav>
+
+        <div class="theme-segment" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-option" data-set-theme="light" title="Light mode" aria-label="Light mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="dark" title="Dark mode" aria-label="Dark mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="system" title="System theme" aria-label="System theme">
+            <svg width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+        </div>
+
+        <a href="/articles" class="nav-cta-pill">Read articles</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header reveal-up">
+      <div class="page-header-inner">
+        <div>
+          <div class="eyebrow">U+ABC0..U+ABFF &middot; U+AAE0..U+AAFF</div>
+          <h1 class="page-title">Meetei Mayek <em class="ed-hero-em">Linguistic Studio</em></h1>
+          <p class="page-lead">Canonical Unicode alphabet, Pukok Eeyek QWERTY keymap, Cheishing Thiba numerals, and 37-letter Cheitap matrix.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="studio-tabs" role="tablist" aria-label="Linguistic Studio sections">
+      <button type="button" class="studio-tab is-active" data-tab="roots">18 Core Roots</button>
+      <button type="button" class="studio-tab" data-tab="lom">9 Lom Consonants</button>
+      <button type="button" class="studio-tab" data-tab="lolsum">10 Lolsum</button>
+      <button type="button" class="studio-tab" data-tab="cheitap">9 Cheitap &amp; Marks</button>
+      <button type="button" class="studio-tab" data-tab="cheishing">0&ndash;10 Cheishing</button>
+      <button type="button" class="studio-tab" data-tab="khutam">5-Khutam &amp; Signs</button>
+      <button type="button" class="studio-tab" data-tab="vowels">Vowels &amp; Matrix</button>
+      <button type="button" class="studio-tab" data-tab="extensions">Extensions</button>
+    </div>
+
+    <!-- 1. 18 Core Roots -->
+    <section class="studio-panel is-active" data-panel="roots">
+      <div class="studio-callouts">
+        <div class="studio-callout">
+          <h3>The Sacred Eelik (Blood Drop)</h3>
+          <p>In the original Puya (Singthalon Cheising Eeyek Ama), the numeral <strong>1</strong> is written with an <strong>Eelik</strong> dot, representing the sacred blood drop of the Creator, <em>Eapung Loinapa Apakpa</em>.</p>
+        </div>
+        <div class="studio-callout">
+          <h3>18 Indigenous Anatomical Roots</h3>
+          <p>The 18 Ipee Eeyek roots originate from human anatomy and the cosmos: Kok (head), Sam (hair), Lai (forehead), Meet (eye), Pa (eyebrow), Na (ear) through Atingaa (sky/eternity).</p>
+        </div>
+        <div class="studio-callout">
+          <h3>Native Lom vs Borrowing</h3>
+          <p>The 9 additional consonant sounds derive naturally from the 18 root letters with the Lom inflection dot (Ga, Jha, Ra, Ba, Ja, Da, Gha, Dha, Bha), preserving linguistic integrity.</p>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:0;">
+        <h2>Pukok-Eeyek QWERTY Mapping &mdash; 18 Core Letters</h2>
+        <button type="button" class="btn btn-sm" data-copy-text="ꯀ ꯁ ꯂ ꯃ ꯄ ꯅ ꯆ ꯇ ꯈ ꯉ ꯊ ꯋ ꯌ ꯍ ꯎ ꯏ ꯐ ꯑ">Copy 18 Core Roots</button>
+      </div>
+      <div class="glyph-grid">
+        {% for item in core_18 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}" title="Click to copy {{ item.glyph }} ({{ item.latin }})">
+          <span class="glyph-pukok">{{ item.pukok_key }} : {{ item.pukok_word }}</span>
+          <span class="glyph-uni">{{ item.glyph }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+            <span class="key-chip">{{ item.ipa }}</span>
+            <span class="key-chip">{{ item.code_point }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 2. 9 Lom Consonants -->
+    <section class="studio-panel" data-panel="lom">
+      <div class="studio-notice">
+        <strong>Meetei lom eepe-eyek 9 letters (9 Additional Consonants):</strong>
+        KHANGHANJABA AMANA: KANGLEICHA EIKHOINA (MEETEI LOM EEPE - EEYEK) TI MEETEI LON DA YARIBA MAKHEI SHIJINNABIGANU MARAMDI EIKHOIGI LON NATTABA ATEI ATOPPA LON SHINGDA SHIJINNAGADABANI.
+      </div>
+      <div class="glyph-grid">
+        {% for item in lom_9 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}" title="Click to copy {{ item.glyph }}">
+          <span class="glyph-pukok">{{ item.pukok_key }} : {{ item.pukok_word }}</span>
+          <span class="glyph-uni">{{ item.glyph }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+            <span class="key-chip">{{ item.code_point }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 3. 10 Lolsum Consonants -->
+    <section class="studio-panel" data-panel="lolsum">
+      <div class="section-head" style="margin-top:0;">
+        <h2>10 Lolsum Final Consonants</h2>
+        <span style="font-size:0.82rem;color:var(--text-muted);">From sacred Puya manuscripts: Wakoklon &amp; SLLK</span>
+      </div>
+      <div class="glyph-grid">
+        {% for item in lolsum_10 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}" title="Click to copy {{ item.glyph }}">
+          <span class="glyph-pukok">{{ item.pukok_key }} : {{ item.pukok_word }}</span>
+          <span class="glyph-uni">{{ item.glyph }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+            <span class="key-chip">{{ item.code_point }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 4. 9 Cheitap & Special Marks -->
+    <section class="studio-panel" data-panel="cheitap">
+      <div class="section-head" style="margin-top:0;">
+        <h2>9 Cheitap-Cheinap Vowel Diacritics</h2>
+        <span style="font-size:0.82rem;color:var(--text-muted);">Click any mark to copy</span>
+      </div>
+      <div class="glyph-grid">
+        {% for item in cheitap_9 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}" title="Click to copy {{ item.name }}">
+          <span class="glyph-pukok">{{ item.pukok_key }} : {{ item.pukok_word }}</span>
+          <span class="glyph-uni">ꯀ{{ item.glyph }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+            <span class="key-chip">{{ item.code_point }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="section-head">
+        <h2>3 Special Marks &amp; Punctuation</h2>
+      </div>
+      <div class="glyph-grid">
+        {% for item in special_marks_3 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}">
+          <span class="glyph-uni">{{ item.glyph }}</span>
+          <span class="glyph-name">{{ item.name }}</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">{{ item.code_point }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 5. 0-10 Cheishing & Cheishing Thiba -->
+    <section class="studio-panel" data-panel="cheishing">
+      <div class="section-head" style="margin-top:0;">
+        <h2>Cheishing Eeyek (0&ndash;10 Digits)</h2>
+        <span style="font-size:0.82rem;color:var(--text-muted);">U+ABF0 to U+ABF9</span>
+      </div>
+      <div class="glyph-grid">
+        {% for item in numerals_11 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}">
+          <span class="glyph-pukok">{{ item.pukok_word }}</span>
+          <span class="glyph-uni">{{ item.glyph }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="toolbar" style="margin:30px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;font-family:var(--font-display);font-size:1.2rem;"><span class="uni-glyph">ꯆꯩꯁꯤꯡ ꯊꯤꯕ</span> (Cheishing Thiba &middot; 14-Level Scale)</h2>
+          <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-secondary);">Ancient Manipuri numerical scale from units (Ama) up to ten trillions (Puu Ama).</p>
+        </div>
+        <input type="search" id="cheishing-search" class="search-input" style="max-width:280px;padding-left:12px;" placeholder="Filter scale (e.g. Lipun, 1000)..." />
+      </div>
+
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Meetei Word</th>
+              <th>Numerals</th>
+              <th>Roman Name</th>
+              <th>Standard Value</th>
+              <th>Meaning</th>
+              <th>Copy</th>
+            </tr>
+          </thead>
+          <tbody id="cheishing-tbody">
+            {% for row in cheishing_thiba %}
+            <tr data-search="{{ row.roman_name }} {{ row.value }} {{ row.meaning }} {{ row.meetei_word }}">
+              <td>#{{ row.level }}</td>
+              <td class="uni-glyph" style="font-weight:600;color:var(--accent);">{{ row.meetei_word }}</td>
+              <td class="uni-glyph">{{ row.digits }}</td>
+              <td><strong>{{ row.roman_name }}</strong></td>
+              <td>{{ row.value }}</td>
+              <td style="color:var(--text-secondary);">{{ row.meaning }}</td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" data-copy-text="{{ row.meetei_word }}">Word</button>
+                  <button type="button" class="btn btn-sm" data-copy-text="{{ row.digits }}">Digits</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. 5-Khutam & Signs -->
+    <section class="studio-panel" data-panel="khutam">
+      <div class="section-head" style="margin-top:0;">
+        <h2>5-Khutam (Arithmetic Operators)</h2>
+      </div>
+      <div class="glyph-grid">
+        {% for item in khutam_5 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.symbol }}">
+          <span class="glyph-pukok">{{ item.pukok_key }} : {{ item.pukok_word }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span style="font-size:1.1rem;font-weight:700;">{{ item.symbol }}</span>
+          <span class="glyph-meaning">{{ item.description }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="section-head">
+        <h2>Khutam Eeyek Shing (Punctuation &amp; Sign Symbols)</h2>
+      </div>
+      <div class="glyph-grid">
+        {% for item in khutam_signs %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.symbol }}">
+          <span class="glyph-pukok">{{ item.pukok_key }} : {{ item.pukok_word }}</span>
+          <span class="glyph-name">({{ item.name }})</span>
+          <span style="font-size:1rem;font-weight:700;">{{ item.symbol }}</span>
+          <span class="glyph-meaning">{{ item.description }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">key: {{ item.pukok_key }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 7. Vowels & 37-Letter Cheitap Matrix -->
+    <section class="studio-panel" data-panel="vowels">
+      <div class="section-head" style="margin-top:0;">
+        <h2>Seven Independent Vowels</h2>
+        <span style="font-size:0.82rem;color:var(--text-muted);"><span class="uni-glyph">ꯑ</span> is the universal vowel carrier</span>
+      </div>
+
+      <div class="glyph-grid" style="margin-bottom:28px;">
+        {% for v in vowels_7 %}
+        <button type="button" class="glyph-card" data-copy-text="{{ v.glyph }}" title="{{ v.description }}">
+          <span class="glyph-uni" style="color:var(--accent);">{{ v.glyph }}</span>
+          <span class="glyph-name">{{ v.name }} ({{ v.latin }})</span>
+          <span class="glyph-meaning">IPA: {{ v.ipa }} &middot; {{ v.components }}</span>
+          <span class="glyph-meaning">{{ v.example }} ({{ v.example_meaning }})</span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="section-head">
+        <h2>Interactive Cheitap Vowel Matrix (37 &times; 9)</h2>
+        <button type="button" class="btn btn-sm" id="toggle-full-matrix">Show Full 37-Letter Matrix</button>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;" id="matrix-letter-bar">
+        {% for item in core_18 %}
+        <button type="button" class="btn btn-sm matrix-letter-btn uni-glyph {% if item.glyph == "ꯀ" %}btn-primary{% endif %}" data-base-glyph="{{ item.glyph }}" data-base-name="{{ item.name }}">{{ item.glyph }}</button>
+        {% endfor %}
+        {% for item in lom_9 %}
+        <button type="button" class="btn btn-sm matrix-letter-btn uni-glyph" data-base-glyph="{{ item.glyph }}" data-base-name="{{ item.name }}">{{ item.glyph }}</button>
+        {% endfor %}
+        {% for item in lolsum_10 %}
+        <button type="button" class="btn btn-sm matrix-letter-btn uni-glyph" data-base-glyph="{{ item.glyph }}" data-base-name="{{ item.name }}">{{ item.glyph }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th>Base</th>
+              {% for c in cheitap_9 %}
+              <th>{{ c.name }}<br /><span style="font-weight:400;text-transform:none;">key: {{ c.pukok_key }}</span></th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody">
+            <tr id="matrix-active-row">
+              <td><strong id="matrix-active-label" class="uni-glyph">ꯀ (Kok)</strong></td>
+              {% for c in cheitap_9 %}
+              <td style="font-size:1.25rem;font-weight:600;cursor:pointer;" data-copy-text="ꯀ{{ c.glyph }}" class="matrix-cell uni-glyph" data-cheitap="{{ c.glyph }}">ꯀ{{ c.glyph }}</td>
+              {% endfor %}
+            </tr>
+          </tbody>
+          <tbody id="matrix-full-body" style="display:none;">
+            {% for item in core_18 %}
+            <tr>
+              <td><strong class="uni-glyph">{{ item.glyph }}</strong> <span style="color:var(--text-muted);font-size:0.76rem;">{{ item.name }}</span></td>
+              {% for c in cheitap_9 %}
+              <td class="uni-glyph" style="font-size:1.15rem;cursor:pointer;" data-copy-text="{{ item.glyph }}{{ c.glyph }}">{{ item.glyph }}{{ c.glyph }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+            {% for item in lom_9 %}
+            <tr>
+              <td><strong class="uni-glyph">{{ item.glyph }}</strong> <span style="color:var(--text-muted);font-size:0.76rem;">{{ item.name }}</span></td>
+              {% for c in cheitap_9 %}
+              <td class="uni-glyph" style="font-size:1.15rem;cursor:pointer;" data-copy-text="{{ item.glyph }}{{ c.glyph }}">{{ item.glyph }}{{ c.glyph }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+            {% for item in lolsum_10 %}
+            <tr>
+              <td><strong class="uni-glyph">{{ item.glyph }}</strong> <span style="color:var(--text-muted);font-size:0.76rem;">{{ item.name }}</span></td>
+              {% for c in cheitap_9 %}
+              <td class="uni-glyph" style="font-size:1.15rem;cursor:pointer;" data-copy-text="{{ item.glyph }}{{ c.glyph }}">{{ item.glyph }}{{ c.glyph }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. Extensions -->
+    <section class="studio-panel" data-panel="extensions">
+      <div class="section-head" style="margin-top:0;">
+        <h2>Meetei Mayek Extensions (U+AAE0&ndash;U+AAF6)</h2>
+      </div>
+      <div class="glyph-grid">
+        {% for item in extensions %}
+        <button type="button" class="glyph-card" data-copy-text="{{ item.glyph }}">
+          <span class="glyph-uni">{{ item.glyph }}</span>
+          <span class="glyph-name">{{ item.name }}</span>
+          <span class="glyph-meaning">{{ item.meaning }}</span>
+          <div class="glyph-meta">
+            <span class="key-chip">{{ item.code_point }}</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>SLLK Meetei Mayek Linguistic Studio</span>
+      <span><a href="/" style="text-decoration:underline;">Home</a> &middot; <a href="/articles" style="text-decoration:underline;">Articles</a> &middot; <a href="/library" style="text-decoration:underline;">PDF Library</a> &middot; <a href="/script" style="text-decoration:underline;">Script</a> &middot; <a href="/support" style="text-decoration:underline;">Support</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Theme controller
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      function applyTheme(mode) {
+        var resolved = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-mode", mode);
+        try { localStorage.setItem("sllk_theme_mode", mode); } catch (e) {}
+        document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+          var active = btn.getAttribute("data-set-theme") === mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      var saved = "system";
+      try { saved = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      applyTheme(saved);
+      document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-set-theme"));
+        });
+      });
+      if (mq && mq.addEventListener) {
+        mq.addEventListener("change", function () {
+          if ((document.documentElement.getAttribute("data-theme-mode") || "system") === "system") {
+            applyTheme("system");
+          }
+        });
+      }
+
+      // Toast helper & click-to-copy
+      var toast = document.getElementById("studio-toast");
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("is-shown");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("is-shown"); }, 1500);
+      }
+
+      document.addEventListener("click", function (ev) {
+        var target = ev.target.closest("[data-copy-text]");
+        if (!target) return;
+        var val = target.getAttribute("data-copy-text");
+        if (val && navigator.clipboard) {
+          navigator.clipboard.writeText(val).then(function () {
+            showToast("Copied: " + (val.length > 24 ? val.slice(0, 24) + "..." : val));
+          });
+        }
+      });
+
+      // Tab switching + URL hash sync
+      function activateTab(tabName) {
+        var found = false;
+        document.querySelectorAll(".studio-tab").forEach(function (t) {
+          var match = t.getAttribute("data-tab") === tabName;
+          t.classList.toggle("is-active", match);
+          if (match) found = true;
+        });
+        if (!found) tabName = "roots";
+        document.querySelectorAll(".studio-panel").forEach(function (p) {
+          p.classList.toggle("is-active", p.getAttribute("data-panel") === tabName);
+        });
+      }
+
+      document.querySelectorAll(".studio-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var tab = btn.getAttribute("data-tab");
+          activateTab(tab);
+          try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+        });
+      });
+
+      if (window.location.hash) {
+        activateTab(window.location.hash.slice(1));
+      }
+
+      // Cheishing Thiba table filter
+      var cheishingInput = document.getElementById("cheishing-search");
+      if (cheishingInput) {
+        cheishingInput.addEventListener("input", function () {
+          var q = cheishingInput.value.trim().toLowerCase();
+          document.querySelectorAll("#cheishing-tbody tr").forEach(function (row) {
+            var hay = (row.getAttribute("data-search") || "").toLowerCase();
+            row.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+          });
+        });
+      }
+
+      // Interactive 37-letter Cheitap Matrix
+      var activeLabel = document.getElementById("matrix-active-label");
+      document.querySelectorAll(".matrix-letter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".matrix-letter-btn").forEach(function (b) {
+            b.classList.remove("btn-primary");
+          });
+          btn.classList.add("btn-primary");
+          var base = btn.getAttribute("data-base-glyph");
+          var name = btn.getAttribute("data-base-name");
+          if (activeLabel) activeLabel.textContent = base + " (" + name + ")";
+          document.querySelectorAll(".matrix-cell").forEach(function (cell) {
+            var comb = base + cell.getAttribute("data-cheitap");
+            cell.textContent = comb;
+            cell.setAttribute("data-copy-text", comb);
+          });
+        });
+      });
+
+      var toggleMatrix = document.getElementById("toggle-full-matrix");
+      var fullBody = document.getElementById("matrix-full-body");
+      var singleBody = document.getElementById("matrix-tbody");
+      if (toggleMatrix && fullBody && singleBody) {
+        var expanded = false;
+        toggleMatrix.addEventListener("click", function () {
+          expanded = !expanded;
+          fullBody.style.display = expanded ? "table-row-group" : "none";
+          singleBody.style.display = expanded ? "none" : "table-row-group";
+          toggleMatrix.textContent = expanded ? "Show Single Letter Row" : "Show Full 37-Letter Matrix";
+        });
+      }
+    })();
+  </script>
+
+  <aside class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie preferences">
+    <h2 class="cookie-title">Privacy &amp; Analytics</h2>
+    <p class="cookie-copy">We use essential storage for theme preferences and privacy-safe aggregate analytics (zero raw IPs stored).</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-sm" data-consent="essential">Essential Only</button>
+      <button type="button" class="btn btn-sm btn-primary" data-consent="accepted">Accept Analytics</button>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      if (document.cookie.indexOf("sllk_consent=") !== -1) return;
+      var banner = document.getElementById("cookie-banner");
+      if (!banner) return;
+      banner.classList.add("is-visible");
+      banner.querySelectorAll("[data-consent]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var choice = btn.getAttribute("data-consent");
+          banner.classList.remove("is-visible");
+          fetch("/consent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ choice: choice })
+          }).catch(function () {
+            document.cookie = "sllk_consent=" + choice + "; Path=/; Max-Age=15552000; SameSite=Lax";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

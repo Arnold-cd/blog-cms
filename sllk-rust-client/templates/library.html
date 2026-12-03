@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Library — {{ site_title }}</title>
+  <meta name="description" content="{{ site_description }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <script>
+    (function () {
+      var mode = "system";
+      try { mode = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var resolved = mode === "system" ? (sysDark ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.setAttribute("data-theme-mode", mode);
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">
+        <span class="brand-mark brand-mark--gold" aria-hidden="true">
+          <span class="brand-kanglasha-mask"></span>
+        </span>
+        <span>SLLK</span>
+        <span class="brand-sub">Cultural Archive &middot; Kangleipak</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/articles" class="nav-link">Articles</a>
+          <a href="/library" class="nav-link active">Library</a>
+          <a href="/script" class="nav-link">Script</a>
+          <a href="/support" class="nav-link">Support</a>
+        </nav>
+
+        <div class="theme-segment" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-option" data-set-theme="light" title="Light mode" aria-label="Light mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="dark" title="Dark mode" aria-label="Dark mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="system" title="System theme" aria-label="System theme">
+            <svg width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+        </div>
+
+        <a href="/articles" class="nav-cta-pill">Articles</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div class="page-header-inner">
+        <div>
+          <div class="eyebrow">Manuscript Repository</div>
+          <h1 class="page-title">Digital Library &amp; <em class="ed-hero-em">Historical Puyas</em></h1>
+          <p class="page-lead">Digitized books, archival treatises, and historical documents available to read online or download.</p>
+        </div>
+        <div class="header-metrics">
+          <div class="metric-item"><strong style="font-family:var(--font-serif);font-size:1.35rem;">{{ total_pdfs }}</strong> Manuscripts</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="filter-bar" aria-label="Filter library">
+      <div class="filter-tabs">
+        <a href="/library" class="tab-link {% if active_category.is_empty() %}active{% endif %}">All</a>
+        {% for cat in categories %}
+        <a
+          href="/library?category={{ cat.encoded }}"
+          class="tab-link {% if active_category == cat.name %}active{% endif %}"
+        >{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+
+      <form class="search-form" method="get" action="/library">
+        {% if !active_category.is_empty() %}
+        <input type="hidden" name="category" value="{{ active_category }}" />
+        {% endif %}
+        <div class="search-input-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            class="search-input"
+            type="search"
+            name="q"
+            placeholder="Search manuscripts, authors, tags..."
+            value="{{ query }}"
+          />
+        </div>
+        <button class="btn btn-gold btn-pill" style="height:36px;padding:0 16px;" type="submit">Search</button>
+        {% if !query.is_empty() || !active_category.is_empty() %}
+        <a class="btn" href="/library">Reset</a>
+        {% endif %}
+      </form>
+    </section>
+
+    {% if documents.is_empty() %}
+    <div class="empty-state">
+      No manuscripts matched your filter. <a href="/library" style="text-decoration:underline;">View all manuscripts</a>.
+    </div>
+    {% else %}
+    <section class="ed-book-grid ed-book-grid--library">
+      {% for doc in documents %}
+      <article class="ed-book-card">
+        <a href="/library/{{ doc.id }}" class="ed-book-stage">
+          {% if !doc.cover_url.is_empty() %}
+          <img src="{{ doc.cover_url }}" alt="{{ doc.title }}" loading="lazy" />
+          {% else %}
+          <span class="ed-book-fallback">PDF</span>
+          {% endif %}
+        </a>
+        <div class="ed-book-cat">{{ doc.category }} &middot; {{ doc.language_label() }} &middot; {{ doc.file_size_formatted }}</div>
+        <h2 class="ed-book-title">
+          <a href="/library/{{ doc.id }}">{{ doc.display_title() }}</a>
+        </h2>
+        {% if !doc.description.is_empty() %}
+        <p class="ed-book-desc">{{ doc.description }}</p>
+        {% endif %}
+        {% if !doc.tags.is_empty() %}
+        <div class="doc-tags" style="margin-bottom:10px;">
+          {% for tag in doc.tags %}
+          <span class="doc-tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:10px;">{{ doc.author }}</div>
+        <div class="ed-book-actions" style="margin-top:auto;">
+          <a href="/library/{{ doc.id }}" class="btn btn-sm btn-primary btn-main">Read</a>
+          <a href="/library/{{ doc.id }}/pdf" class="ed-dl-circle" target="_blank" rel="noopener" title="Download PDF" aria-label="Download {{ doc.title }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+
+    {% if pagination.total_pages > 1 %}
+    <nav class="pagination" aria-label="Library pagination">
+      <span class="pagination-meta">
+        Page {{ pagination.current_page }} of {{ pagination.total_pages }} &middot; {{ pagination.total_items }} manuscripts
+      </span>
+      <div class="pagination-controls">
+        {% if pagination.has_prev %}
+        <a class="page-btn" href="{{ pagination.prev_url }}">&larr; Prev</a>
+        {% else %}
+        <span class="page-btn is-disabled">&larr; Prev</span>
+        {% endif %}
+
+        {% for pg in pagination.pages %}
+        <a class="page-btn {% if pg.is_current %}is-current{% endif %}" href="{{ pg.url }}">{{ pg.number }}</a>
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a class="page-btn" href="{{ pagination.next_url }}">Next &rarr;</a>
+        {% else %}
+        <span class="page-btn is-disabled">Next &rarr;</span>
+        {% endif %}
+      </div>
+    </nav>
+    {% endif %}
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>SLLK Digital Library &amp; Manuscript Archive</span>
+      <span><a href="/" style="text-decoration:underline;">Home</a> &middot; <a href="/articles" style="text-decoration:underline;">Articles</a> &middot; <a href="/library" style="text-decoration:underline;">PDF Library</a> &middot; <a href="/script" style="text-decoration:underline;">Script</a> &middot; <a href="/support" style="text-decoration:underline;">Support</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      function applyTheme(mode) {
+        var resolved = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-mode", mode);
+        try { localStorage.setItem("sllk_theme_mode", mode); } catch (e) {}
+        document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+          var active = btn.getAttribute("data-set-theme") === mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      var saved = "system";
+      try { saved = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      applyTheme(saved);
+      document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-set-theme"));
+        });
+      });
+      if (mq && mq.addEventListener) {
+        mq.addEventListener("change", function () {
+          if ((document.documentElement.getAttribute("data-theme-mode") || "system") === "system") {
+            applyTheme("system");
+          }
+        });
+      }
+    })();
+  </script>
+  <aside class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie preferences">
+    <h2 class="cookie-title">Privacy &amp; Analytics</h2>
+    <p class="cookie-copy">We use essential storage for theme preferences and privacy-safe aggregate analytics (zero raw IPs stored).</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-sm" data-consent="essential">Essential Only</button>
+      <button type="button" class="btn btn-sm btn-primary" data-consent="accepted">Accept Analytics</button>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      if (document.cookie.indexOf("sllk_consent=") !== -1) return;
+      var banner = document.getElementById("cookie-banner");
+      if (!banner) return;
+      banner.classList.add("is-visible");
+      banner.querySelectorAll("[data-consent]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var choice = btn.getAttribute("data-consent");
+          banner.classList.remove("is-visible");
+          fetch("/consent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ choice: choice })
+          }).catch(function () {
+            document.cookie = "sllk_consent=" + choice + "; Path=/; Max-Age=15552000; SameSite=Lax";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

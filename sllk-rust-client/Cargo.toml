@@ -1,0 +1,23 @@
+[package]
+name = "sllk-rust-client"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone Rust SSR client website synced automatically with Arnold-cd/blog-cms on GitHub"
+
+[dependencies]
+arc-swap = "1"
+ammonia = "4"
+askama = "0.12"
+axum = { version = "0.7", features = ["macros"] }
+futures-util = "0.3"
+hex = "0.4"
+hmac = "0.12"
+pulldown-cmark = "0.12"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.5", features = ["compression-gzip", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="{{ post.language }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ post.title }} — {{ site_title }}</title>
+  <meta name="description" content="{{ post.summary }}" />
+  <meta property="og:title" content="{{ post.title }}" />
+  <meta property="og:description" content="{{ post.summary }}" />
+  {% if !post.thumbnail_url.is_empty() %}
+  <meta property="og:image" content="{{ post.thumbnail_url }}" />
+  {% endif %}
+  <meta property="og:type" content="article" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <script>
+    (function () {
+      var mode = "system";
+      try { mode = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var resolved = mode === "system" ? (sysDark ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.setAttribute("data-theme-mode", mode);
+    })();
+  </script>
+</head>
+<body>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">
+        <span class="brand-mark brand-mark--gold" aria-hidden="true">
+          <span class="brand-kanglasha-mask"></span>
+        </span>
+        <span>SLLK</span>
+        <span class="brand-sub">Cultural Archive &middot; Kangleipak</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/articles" class="nav-link active">Articles</a>
+          <a href="/library" class="nav-link">Library</a>
+          <a href="/script" class="nav-link">Script</a>
+          <a href="/support" class="nav-link">Support</a>
+        </nav>
+
+        <div class="theme-segment" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-option" data-set-theme="light" title="Light mode" aria-label="Light mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="dark" title="Dark mode" aria-label="Dark mode">
+            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" class="theme-option" data-set-theme="system" title="System theme" aria-label="System theme">
+            <svg width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+        </div>
+
+        <a href="/articles" class="nav-cta-pill">All articles</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/articles">Articles</a>
+      <span>/</span>
+      <a href="/articles?category={{ encoded_category }}">{{ post.category }}</a>
+      <span>/</span>
+      <span style="color:var(--text);">{{ post.display_title() }}</span>
+    </nav>
+
+    <div class="detail-layout">
+      <article class="article-main">
+        <header class="article-head">
+          <div class="meta-inline">
+            <span class="meta-cat">{{ post.category }}</span>
+            <span>&middot;</span>
+            <span>{{ post.date }}</span>
+            <span>&middot;</span>
+            <span>{{ post.reading_time_min }} min read</span>
+          </div>
+          <h1 class="{% if script_mode == "pukok" %}pukok-font{% endif %}">{{ display_title_text }}</h1>
+          {% if !display_summary_text.is_empty() %}
+          <p class="article-lead {% if script_mode == "pukok" %}pukok-font{% endif %}">{{ display_summary_text }}</p>
+          {% endif %}
+          <div class="article-controls">
+            <div class="author-line">By <strong>{{ post.author }}</strong></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <div class="script-bar" role="group" aria-label="Script mode">
+                <a href="/articles/{{ post.id }}" class="script-tab {% if script_mode == "original" %}is-active{% endif %}">Original</a>
+                <a href="/articles/{{ post.id }}?script=pukok" class="script-tab {% if script_mode == "pukok" %}is-active{% endif %}">Pukok Eeyek</a>
+              </div>
+              <button type="button" class="btn btn-sm" id="font-dec" title="Decrease font size">A-</button>
+              <button type="button" class="btn btn-sm" id="font-inc" title="Increase font size">A+</button>
+              <button type="button" class="btn btn-sm" id="copy-link">Copy Link</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="prose {% if script_mode == "pukok" %}pukok-font{% endif %}" id="article-prose">
+          {{ content_html|safe }}
+        </div>
+      </article>
+
+      <aside class="detail-rail">
+        <section class="rail-card">
+          <h2 class="rail-title">Article Metadata</h2>
+          <ul class="info-list">
+            <li class="info-row">
+              <span class="info-label">Author</span>
+              <span class="info-val">{{ post.author }}</span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Published</span>
+              <span class="info-val">{{ post.date }}</span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Category</span>
+              <span class="info-val">{{ post.category }}</span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Language</span>
+              <span class="info-val">{{ post.language_label() }}</span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Reading Time</span>
+              <span class="info-val">{{ post.reading_time_min }} min</span>
+            </li>
+          </ul>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+            <a href="/articles" class="btn btn-sm" style="width:100%;">&larr; All Articles</a>
+            <a href="/library" class="btn btn-sm" style="width:100%;">Explore PDF Library</a>
+          </div>
+        </section>
+
+        <section class="rail-card" id="toc-card" style="display:none;">
+          <h2 class="rail-title">On This Page</h2>
+          <ul class="toc-list" id="toc-list"></ul>
+        </section>
+
+        <section class="rail-support-gold">
+          <h2 class="rail-title">Support SLLK</h2>
+          <p style="margin:0 0 14px;font-size:0.84rem;line-height:1.5;opacity:0.88;">
+            Help keep indigenous literature, Puyas &amp; Meetei Mayek open for everyone.
+          </p>
+          <a href="/support" class="btn btn-sm btn-ink" style="width:100%;position:relative;z-index:1;">Support via UPI QR &rarr;</a>
+          <span class="ed-kanglasha-watermark-mask" aria-hidden="true"></span>
+        </section>
+      </aside>
+    </div>
+
+    {% if !related_posts.is_empty() %}
+    <section>
+      <div class="section-head">
+        <h2>More in {{ post.category }}</h2>
+        <a href="/articles" class="btn btn-sm">All Articles</a>
+      </div>
+      <div class="article-grid">
+        {% for rel in related_posts %}
+        <article class="post-card">
+          {% if !rel.thumbnail_url.is_empty() %}
+          <a href="/articles/{{ rel.id }}" class="post-thumb-wrap">
+            <img class="post-thumb" src="{{ rel.thumbnail_url }}" alt="{{ rel.title }}" loading="lazy" />
+          </a>
+          {% endif %}
+          <div class="post-body">
+            <div class="meta-inline">
+              <span class="meta-cat">{{ rel.category }}</span>
+              <span>&middot;</span>
+              <span>{{ rel.reading_time_min }} min</span>
+            </div>
+            <h3 class="post-title">
+              <a href="/articles/{{ rel.id }}">{{ rel.display_title() }}</a>
+            </h3>
+            <p class="post-summary">{{ rel.summary }}</p>
+            <div class="post-footer">
+              <span>{{ rel.author }} &middot; {{ rel.date }}</span>
+              <span class="lang-chip">{{ rel.language_label() }}</span>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>SLLK Cultural Reader &amp; Digital Publication</span>
+      <span><a href="/" style="text-decoration:underline;">Home</a> &middot; <a href="/articles" style="text-decoration:underline;">Articles</a> &middot; <a href="/library" style="text-decoration:underline;">PDF Library</a> &middot; <a href="/script" style="text-decoration:underline;">Script</a> &middot; <a href="/support" style="text-decoration:underline;">Support</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Theme controller (Light / Dark / System)
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      function applyTheme(mode) {
+        var resolved = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-mode", mode);
+        try { localStorage.setItem("sllk_theme_mode", mode); } catch (e) {}
+        document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+          var active = btn.getAttribute("data-set-theme") === mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      var saved = "system";
+      try { saved = localStorage.getItem("sllk_theme_mode") || "system"; } catch (e) {}
+      applyTheme(saved);
+      document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-set-theme"));
+        });
+      });
+      if (mq && mq.addEventListener) {
+        mq.addEventListener("change", function () {
+          if ((document.documentElement.getAttribute("data-theme-mode") || "system") === "system") {
+            applyTheme("system");
+          }
+        });
+      }
+
+      // Reading progress indicator
+      var bar = document.getElementById("read-progress");
+      window.addEventListener("scroll", function () {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+      }, { passive: true });
+
+      // Font comfort controls
+      var fontSize = 1.0625;
+      try {
+        var storedSize = parseFloat(localStorage.getItem("sllk_prose_size"));
+        if (storedSize >= 0.9 && storedSize <= 1.45) fontSize = storedSize;
+      } catch (e) {}
+      function setProseSize(next) {
+        fontSize = Math.min(1.45, Math.max(0.9, next));
+        document.documentElement.style.setProperty("--prose-size", fontSize + "rem");
+        try { localStorage.setItem("sllk_prose_size", String(fontSize)); } catch (e) {}
+      }
+      setProseSize(fontSize);
+      document.getElementById("font-inc").addEventListener("click", function () { setProseSize(fontSize + 0.0625); });
+      document.getElementById("font-dec").addEventListener("click", function () { setProseSize(fontSize - 0.0625); });
+
+      // Copy link
+      var copyBtn = document.getElementById("copy-link");
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(window.location.href).then(function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () { copyBtn.textContent = "Copy Link"; }, 1600);
+          });
+        }
+      });
+
+      // Auto-build sticky TOC from headings inside prose
+      var prose = document.getElementById("article-prose");
+      var headings = prose ? prose.querySelectorAll("h2, h3") : [];
+      if (headings.length > 0) {
+        var tocCard = document.getElementById("toc-card");
+        var tocList = document.getElementById("toc-list");
+        tocCard.style.display = "block";
+        headings.forEach(function (h, idx) {
+          if (!h.id) h.id = "section-" + (idx + 1);
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent;
+          a.className = "toc-link" + (h.tagName === "H3" ? " is-sub" : "");
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+      }
+    })();
+  </script>
+  <aside class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie preferences">
+    <h2 class="cookie-title">Privacy &amp; Analytics</h2>
+    <p class="cookie-copy">We use essential storage for theme preferences and privacy-safe aggregate analytics (zero raw IPs stored).</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-sm" data-consent="essential">Essential Only</button>
+      <button type="button" class="btn btn-sm btn-primary" data-consent="accepted">Accept Analytics</button>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      if (document.cookie.indexOf("sllk_consent=") !== -1) return;
+      var banner = document.getElementById("cookie-banner");
+      if (!banner) return;
+      banner.classList.add("is-visible");
+      banner.querySelectorAll("[data-consent]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var choice = btn.getAttribute("data-consent");
+          banner.classList.remove("is-visible");
+          fetch("/consent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ choice: choice })
+          }).catch(function () {
+            document.cookie = "sllk_consent=" + choice + "; Path=/; Max-Age=15552000; SameSite=Lax";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
