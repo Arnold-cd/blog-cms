@@ -1,11 +1,12 @@
 ---
 id: "your-history-and-your-identity"
 title: "Your HISTORY and your IDENTITY"
-summary: "DISCOVERY OF KANGLEIPAK 8 Your HISTORY and your IDENTITY"
+summary: "DISCOVERY OF KANGLEIPAK, 8 . 
+ (Your HISTORY and your IDENTITY)"
 date: "2026-12-03"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "./images/fb-img-1796274525403.jpg"
+thumbnail: "././images/fb-img-1796274525403.jpg"
 language: "en"
 featured: false
 ---
