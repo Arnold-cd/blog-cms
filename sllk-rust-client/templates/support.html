@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=19" />
+  <link rel="stylesheet" href="/styles.css?v=24" />
   <script>
     (function () {
       var mode = "system";
@@ -86,6 +86,7 @@
             <button type="button" class="amount-chip" data-upi-amount="101">&#8377;101</button>
             <button type="button" class="amount-chip" data-upi-amount="251">&#8377;251</button>
             <button type="button" class="amount-chip" data-upi-amount="501">&#8377;501</button>
+            <button type="button" class="amount-chip" data-upi-amount="1001">&#8377;1001</button>
           </div>
           <a href="{{ upi_pay_url }}" id="upi-pay-btn" class="btn btn-gold btn-pill" style="width:100%;">
             Pay via UPI App &rarr;
@@ -96,6 +97,20 @@
         <p style="margin:0;max-width:440px;font-size:0.875rem;color:var(--text-secondary);">
           On a phone? Tap <strong>Pay via UPI App</strong> or save the QR image and open it from your UPI app's <strong>Scan from Gallery</strong> option.
         </p>
+
+        <div class="upi-panel intl-panel">
+          <span class="intl-caption">Outside India &middot; Card / Apple Pay</span>
+          <a href="https://buymeacoffee.com/arnold9" target="_blank" rel="noopener noreferrer" class="btn btn-bmc btn-pill" style="width:100%;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/>
+              <line x1="10" y1="2" x2="10" y2="4"/>
+              <line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+            Buy Me a Coffee &nearr;
+          </a>
+        </div>
 
         <div class="support-actions" style="position:relative;z-index:1;">
           <a href="/assets/donation-qr.png" download="sllk-donation-qr.png" class="btn btn-pill {% if upi_pay_url.is_empty() %}btn-gold{% endif %}">Download QR Code</a>
@@ -123,6 +138,10 @@
             <li class="info-row">
               <span class="info-label">Infrastructure</span>
               <span class="info-val">Web &amp; archive hosting</span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Payments</span>
+              <span class="info-val">UPI (India) &middot; Card (Intl)</span>
             </li>
           </ul>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">

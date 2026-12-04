@@ -1293,6 +1293,29 @@ input {
   gap: 12px;
 }
 
+.intl-panel {
+  gap: 8px;
+}
+
+.intl-caption {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.btn-bmc {
+  background: var(--gold-bg);
+  color: var(--gold-ink);
+  border-color: rgba(154, 91, 19, 0.3);
+  gap: 8px;
+}
+
+.btn-bmc:hover {
+  background: var(--gold-hover);
+}
+
 .upi-amount-row {
   display: flex;
   align-items: center;
