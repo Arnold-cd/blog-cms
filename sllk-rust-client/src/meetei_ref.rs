@@ -59,8 +59,8 @@ pub fn core_18() -> Vec<GlyphEntry> {
         GlyphEntry { code_point: "U+ABCD", glyph: "ꯍ", name: "Hook", meaning: "Joints", ipa: "[huk]", latin: "h", pukok_key: "h", pukok_word: "h[FK" },
         GlyphEntry { code_point: "U+ABCE", glyph: "ꯎ", name: "Oon", meaning: "Skin", ipa: "[un]", latin: "u", pukok_key: "u", pukok_word: "u[N" },
         GlyphEntry { code_point: "U+ABCF", glyph: "ꯏ", name: "Ee", meaning: "Blood", ipa: "[i]", latin: "e", pukok_key: "e", pukok_word: "e" },
-        GlyphEntry { code_point: "U+ABD0", glyph: "ꯐ", name: "Phan", meaning: "Phambee / Sperm", ipa: "[pʰəm]", latin: "ph / f", pukok_key: "f", pukok_word: "f[M" },
-        GlyphEntry { code_point: "U+ABD1", glyph: "ꯑ", name: "Atingaa", meaning: "Sky / Eternity", ipa: "[atiŋ-aː]", latin: "a", pukok_key: "a", pukok_word: "atIHaJ" },
+        GlyphEntry { code_point: "U+ABD0", glyph: "ꯐ", name: "Pham", meaning: "Phambee / Sperm", ipa: "[pʰəm]", latin: "ph / f", pukok_key: "f", pukok_word: "f[M" },
+        GlyphEntry { code_point: "U+ABD1", glyph: "ꯑ", name: "Ating_aa", meaning: "Sky / Eternity", ipa: "[atiŋ-aː]", latin: "a", pukok_key: "a", pukok_word: "atIHaJ" },
     ]
 }
 
