@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=23" />
+  <link rel="stylesheet" href="/styles.css?v=24" />
   <script>
     (function () {
       var mode = "system";
@@ -102,6 +102,26 @@
         <div class="prose {% if script_mode == "pukok" %}pukok-font{% endif %}" id="article-prose">
           {{ content_html|safe }}
         </div>
+
+        {% if prev_post.is_some() || next_post.is_some() %}
+        <nav class="article-pager" aria-label="Article navigation">
+          {% if let Some(prev) = prev_post %}
+          <a href="/articles/{{ prev.id }}{{ script_suffix }}" class="article-pager-card">
+            <span class="article-pager-kicker">&larr; Previous Article</span>
+            <span class="article-pager-title">{{ prev.display_title() }}</span>
+            <span class="article-pager-meta">{{ prev.category }} &middot; {{ prev.date }}</span>
+          </a>
+          {% endif %}
+
+          {% if let Some(next) = next_post %}
+          <a href="/articles/{{ next.id }}{{ script_suffix }}" class="article-pager-card article-pager-card--next">
+            <span class="article-pager-kicker">Next Article &rarr;</span>
+            <span class="article-pager-title">{{ next.display_title() }}</span>
+            <span class="article-pager-meta">{{ next.category }} &middot; {{ next.date }}</span>
+          </a>
+          {% endif %}
+        </nav>
+        {% endif %}
       </article>
 
       <aside class="detail-rail">

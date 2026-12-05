@@ -206,6 +206,9 @@ struct ArticleTemplate {
     display_summary_text: String,
     content_html: String,
     related_posts: Vec<BlogPost>,
+    prev_post: Option<BlogPost>,
+    next_post: Option<BlogPost>,
+    script_suffix: String,
 }
 
 #[derive(Template)]
@@ -918,6 +921,13 @@ pub async fn article_detail(
         })),
     );
 
+    let (prev_post, next_post) = adjacent_articles(&snap.posts, &post.id);
+    let script_suffix = if script == ScriptMode::Original {
+        String::new()
+    } else {
+        format!("?script={}", script.as_str())
+    };
+
     let encoded_category = percent_encode_query(&post.category);
     render_html(ArticleTemplate {
         site_title: cfg.site_title.clone(),
@@ -929,7 +939,20 @@ pub async fn article_detail(
         display_summary_text,
         content_html,
         related_posts,
+        prev_post,
+        next_post,
+        script_suffix,
     })
+}
+
+/// Computes chronological `(previous_older, next_newer)` neighbours from the newest-first slice.
+pub fn adjacent_articles(posts: &[BlogPost], current_id: &str) -> (Option<BlogPost>, Option<BlogPost>) {
+    let Some(pos) = posts.iter().position(|p| p.id == current_id) else {
+        return (None, None);
+    };
+    let prev_older = posts.get(pos + 1).cloned();
+    let next_newer = pos.checked_sub(1).and_then(|idx| posts.get(idx)).cloned();
+    (prev_older, next_newer)
 }
 
 pub async fn library_index(
@@ -1436,5 +1459,35 @@ mod tests {
 
         let escaped = safe_json_ld(&serde_json::json!({ "title": "</script><script>" }));
         assert!(!escaped.contains("</script>"));
+    }
+
+    #[test]
+    fn adjacent_articles_returns_chronological_neighbors() {
+        let make_post = |id: &str| BlogPost {
+            id: id.to_string(),
+            title: id.to_string(),
+            summary: String::new(),
+            date: "2026-12-05".to_string(),
+            author: "SLLK".to_string(),
+            category: "Philosophy".to_string(),
+            thumbnail_url: String::new(),
+            content_url: String::new(),
+            reading_time_min: 1,
+            language: "en".to_string(),
+            featured: false,
+        };
+        let posts = vec![make_post("newest"), make_post("middle"), make_post("oldest")];
+
+        let (prev, next) = adjacent_articles(&posts, "newest");
+        assert_eq!(prev.map(|p| p.id), Some("middle".to_string()));
+        assert!(next.is_none());
+
+        let (prev, next) = adjacent_articles(&posts, "middle");
+        assert_eq!(prev.map(|p| p.id), Some("oldest".to_string()));
+        assert_eq!(next.map(|p| p.id), Some("newest".to_string()));
+
+        let (prev, next) = adjacent_articles(&posts, "oldest");
+        assert!(prev.is_none());
+        assert_eq!(next.map(|p| p.id), Some("middle".to_string()));
     }
 }
