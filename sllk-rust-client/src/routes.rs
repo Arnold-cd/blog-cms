@@ -210,6 +210,7 @@ struct ArticleTemplate {
     next_post: Option<BlogPost>,
     script_suffix: String,
     whatsapp_share_url: String,
+    facebook_share_url: String,
     x_share_url: String,
 }
 
@@ -945,6 +946,10 @@ pub async fn article_detail(
     let canonical_share_url = format!("{}{}", cfg.site_url, article_path);
     let share_text = format!("{} — {}", post.display_title(), canonical_share_url);
     let whatsapp_share_url = format!("https://wa.me/?text={}", percent_encode_query(&share_text));
+    let facebook_share_url = format!(
+        "https://www.facebook.com/sharer/sharer.php?u={}",
+        percent_encode_query(&canonical_share_url),
+    );
     let x_share_url = format!(
         "https://twitter.com/intent/tweet?text={}&url={}",
         percent_encode_query(&post.display_title()),
@@ -966,6 +971,7 @@ pub async fn article_detail(
         next_post,
         script_suffix,
         whatsapp_share_url,
+        facebook_share_url,
         x_share_url,
     })
 }
