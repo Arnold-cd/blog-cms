@@ -215,4 +215,4 @@ seven sons of King Konchin Tukthapa Ipu Athoupa Pakhangpa, the yek salai marriag
 violated by any person.
 
  Violation of the prohibiton of the same salai peoples marriage begins from the salai sakhai 
-groups of the seven seven sons of Ipu Athoupa Pakhangpa.
+groups of the seven seven sons of Eepu Athoupa Pakhangpa.
