@@ -9,7 +9,7 @@ use axum::http::header::{
     ACCEPT_RANGES, AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH,
     CONTENT_RANGE, CONTENT_TYPE, RANGE, SET_COOKIE, USER_AGENT,
 };
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{Html, IntoResponse, Response};
 use axum::Json;
@@ -1108,6 +1108,10 @@ pub async fn library_pdf_stream(
         CACHE_CONTROL,
         HeaderValue::from_static("public, max-age=3600"),
     );
+    headers.insert(
+        HeaderName::from_static("x-robots-tag"),
+        HeaderValue::from_static("noindex, noarchive"),
+    );
 
     let safe_filename = doc
         .file_name
@@ -1344,7 +1348,7 @@ fn is_iso_date(raw: &str) -> bool {
 pub fn build_robots_txt(site_url: &str) -> String {
     let base = site_url.trim_end_matches('/');
     format!(
-        "User-agent: *\nAllow: /\nDisallow: /stats\nDisallow: /api/\nDisallow: /webhook/\nDisallow: /consent\n\nSitemap: {base}/sitemap.xml\n"
+        "User-agent: *\nAllow: /\nDisallow: /stats\nDisallow: /api/\nDisallow: /webhook/\nDisallow: /consent\nDisallow: /library/*/pdf\n\nSitemap: {base}/sitemap.xml\n"
     )
 }
 
@@ -1410,6 +1414,7 @@ mod tests {
         let robots = build_robots_txt("https://sllk.org/");
         assert!(robots.contains("Sitemap: https://sllk.org/sitemap.xml"));
         assert!(robots.contains("Disallow: /stats"));
+        assert!(robots.contains("Disallow: /library/*/pdf"));
 
         let post = BlogPost {
             id: "a&b".to_string(),
