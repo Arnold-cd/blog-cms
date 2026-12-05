@@ -1,17 +1,15 @@
-# sllk
+# SLLK Mobile App (Android)
 
-A new Flutter project.
+The native **Flutter** mobile reader for **SLLK: Cultural Reader & Digital Publication**, bringing indigenous Manipuri literature, historical manuscripts (*Puyas*), and Meetei Mayek learning tools to Android devices.
 
-## Getting Started
+## Key Features
+- **Offline-First Reading:** Local caching for articles and saved bookmarks in low-connectivity areas.
+- **Manuscript & Article Reader:** Clean Markdown reading, in-app PDF viewing, and embedded media support.
+- **Text-to-Speech (TTS):** Built-in audio narration for hands-free reading.
+- **Meetei Mayek Explorer:** Native *Pukok Eeyek* and *Noto Sans Meetei Mayek* typography with interactive script exploration.
+- **New Content Alerts:** Push notifications when new articles or manuscripts are published.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Links
+- **Google Play Store:** https://play.google.com/store/apps/details?id=sllk.kangleipak.app
+- **Web Platform:** https://sllk.org
+- **Privacy Policy:** See [privacy.html](../privacy.html)

@@ -2,7 +2,8 @@
 
 A dedicated digital publishing platform and cultural reader focused on the preservation, exploration, and global accessibility of indigenous Manipuri literature, historical chronicles (*Puyas*), philosophical essays, and classical archives.
 
-📱 **Mobile Application**: SLLK: Cultural Reader on Google Play
+🌐 **Web Platform**: [sllk.org](https://sllk.org)  
+📱 **Mobile Application**: [SLLK: Cultural Reader on Google Play](https://play.google.com/store/apps/details?id=sllk.kangleipak.app)
 
 ---
 
