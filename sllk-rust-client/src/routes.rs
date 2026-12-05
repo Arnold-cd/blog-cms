@@ -209,6 +209,8 @@ struct ArticleTemplate {
     prev_post: Option<BlogPost>,
     next_post: Option<BlogPost>,
     script_suffix: String,
+    whatsapp_share_url: String,
+    x_share_url: String,
 }
 
 #[derive(Template)]
@@ -336,6 +338,19 @@ pub async fn styles_css() -> impl IntoResponse {
             ),
         ],
         include_str!("../static/styles.css"),
+    )
+}
+
+pub async fn reader_js() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "application/javascript; charset=utf-8"),
+            (
+                CACHE_CONTROL,
+                "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+            ),
+        ],
+        include_str!("../static/reader.js"),
     )
 }
 
@@ -927,6 +942,14 @@ pub async fn article_detail(
     } else {
         format!("?script={}", script.as_str())
     };
+    let canonical_share_url = format!("{}{}", cfg.site_url, article_path);
+    let share_text = format!("{} — {}", post.display_title(), canonical_share_url);
+    let whatsapp_share_url = format!("https://wa.me/?text={}", percent_encode_query(&share_text));
+    let x_share_url = format!(
+        "https://twitter.com/intent/tweet?text={}&url={}",
+        percent_encode_query(&post.display_title()),
+        percent_encode_query(&canonical_share_url),
+    );
 
     let encoded_category = percent_encode_query(&post.category);
     render_html(ArticleTemplate {
@@ -942,6 +965,8 @@ pub async fn article_detail(
         prev_post,
         next_post,
         script_suffix,
+        whatsapp_share_url,
+        x_share_url,
     })
 }
 

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=19" />
+  <link rel="stylesheet" href="/styles.css?v=25" />
   <script>
     (function () {
       var mode = "system";
@@ -104,6 +104,17 @@
       </form>
     </section>
 
+    <section id="continue-reading-section" class="continue-shelf" style="display:none;" aria-label="Continue Reading and Saved">
+      <div class="continue-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2>Continue Reading &amp; Saved</h2>
+          <span class="continue-pill">Saved in browser</span>
+        </div>
+        <button type="button" id="continue-reading-clear" class="continue-clear">Clear</button>
+      </div>
+      <div id="continue-reading-grid" class="continue-grid"></div>
+    </section>
+
     {% if posts.is_empty() %}
     <div class="empty-state">
       No articles matched your filter. <a href="/articles" style="text-decoration:underline;">View all articles</a>.
@@ -129,7 +140,10 @@
           <p class="post-summary">{{ post.summary }}</p>
           <div class="post-footer">
             <span>{{ post.author }} &middot; {{ post.date }}</span>
-            <span class="lang-chip">{{ post.language_label() }}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span class="card-bm-badge" data-bookmark-badge data-kind="article" data-id="{{ post.id }}" hidden title="Saved in bookmarks">&#9733; Saved</span>
+              <span class="lang-chip">{{ post.language_label() }}</span>
+            </span>
           </div>
         </div>
       </article>
@@ -231,5 +245,6 @@
       });
     })();
   </script>
+  <script src="/reader.js?v=1" defer></script>
 </body>
 </html>

@@ -96,6 +96,7 @@ async fn main() {
         )
         .route("/health", get(routes::health))
         .route("/styles.css", get(routes::styles_css))
+        .route("/reader.js", get(routes::reader_js))
         .layer(middleware::from_fn_with_state(
             analytics,
             analytics_middleware,
