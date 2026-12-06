@@ -1,12 +1,12 @@
 ---
 id: "discovery-of-kangleipak-40"
 title: "Discovery of Kangleipak (40)"
-summary: "The Puya – Wakoklon Heelel Thilel Salai Ama-ilon 
-Pukok and Modern Science (Series 2)"
+summary: "The Puya – 
+WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and Modern Science (Series 2)"
 date: "2026-12-06"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "images/meetei-puya-200kb-q45.jpg"
+thumbnail: "./images/meetei-puya-200kb-q45.jpg"
 language: "en"
 featured: false
 ---
