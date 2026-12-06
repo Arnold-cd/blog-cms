@@ -86,7 +86,7 @@ class AdService {
       // Enforce teen-and-under rating (T) to block mature/MA ads while keeping healthy fill
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
-          maxAdContentRating: MaxAdContentRating.t,
+          maxAdContentRating: MaxAdContentRating.pg,
         ),
       );
       await MobileAds.instance.initialize();

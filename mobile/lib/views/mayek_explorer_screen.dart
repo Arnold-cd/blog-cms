@@ -1466,7 +1466,7 @@ class _MayekExplorerScreenState extends State<MayekExplorerScreen>
       padding: const EdgeInsets.all(20),
       children: [
         _buildSectionHeader("CHEISHING DIGITS & PHUN (ꯆꯩꯁꯤꯡ)",
-            "ama-1, ani-2, ahum-3, mali-4, maga-5, taluk-6, talet-7, nepal-8, mapan-9, tala-10, phun-0"),
+            "ama-1, ani-2, ahum-3, mali-4, manga-5, taluk-6, talet-7, nepal-8, mapan-9, tala-10, phun-0"),
         const SizedBox(height: 10),
         GridView.builder(
           shrinkWrap: true,
