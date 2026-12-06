@@ -121,7 +121,7 @@ pub fn numerals_11() -> Vec<GlyphEntry> {
         GlyphEntry { code_point: "U+ABF2", glyph: "꯲", name: "ani (2)", meaning: "Two / Ani", ipa: "[əni]", latin: "2", pukok_key: "2", pukok_word: "ain=2" },
         GlyphEntry { code_point: "U+ABF3", glyph: "꯳", name: "ahum (3)", meaning: "Three / Ahum", ipa: "[əhum]", latin: "3", pukok_key: "3", pukok_word: "ahFM=3" },
         GlyphEntry { code_point: "U+ABF4", glyph: "꯴", name: "mali (4)", meaning: "Four / Mali", ipa: "[məli]", latin: "4", pukok_key: "4", pukok_word: "mil[=4" },
-        GlyphEntry { code_point: "U+ABF5", glyph: "꯵", name: "maga (5)", meaning: "Five / Maga", ipa: "[maŋa]", latin: "5", pukok_key: "5", pukok_word: "mqJ=5" },
+        GlyphEntry { code_point: "U+ABF5", glyph: "꯵", name: "manga (5)", meaning: "Five / Manga", ipa: "[maŋa]", latin: "5", pukok_key: "5", pukok_word: "mqJ=5" },
         GlyphEntry { code_point: "U+ABF6", glyph: "꯶", name: "taluk (6)", meaning: "Six / Taluk", ipa: "[taluk]", latin: "6", pukok_key: "6", pukok_word: "tlFK=6" },
         GlyphEntry { code_point: "U+ABF7", glyph: "꯷", name: "talet (7)", meaning: "Seven / Talet", ipa: "[təlet]", latin: "7", pukok_key: "7", pukok_word: "tl[YT=7" },
         GlyphEntry { code_point: "U+ABF8", glyph: "꯸", name: "nepal (8)", meaning: "Eight / Nepal", ipa: "[nepal]", latin: "8", pukok_key: "8", pukok_word: "inpJL=8" },
