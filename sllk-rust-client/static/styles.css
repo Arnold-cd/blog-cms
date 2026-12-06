@@ -2576,16 +2576,25 @@ input {
 .cosmos-sun-ring {
   transform-origin: 127.9px 127.9px;
   animation: cosmosSpin 52s linear infinite;
+  will-change: transform;
+  transition: opacity 0.22s ease;
 }
 
 .cosmos-part {
-  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
-  transform-box: fill-box;
-  transform-origin: center center;
+  transition: opacity 0.22s ease;
+}
+
+.cosmos-halo {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.cosmos-sun-svg[data-focus-part] .cosmos-sun-ring {
+  opacity: 0.42;
 }
 
 .cosmos-sun-svg[data-focus-part] .cosmos-part {
-  opacity: 0.22;
+  opacity: 0.16;
 }
 
 .cosmos-sun-svg[data-focus-part="mei"] .cosmos-part-mei,
@@ -2595,8 +2604,20 @@ input {
 .cosmos-sun-svg[data-focus-part="atingaa"] .cosmos-part-atingaa,
 .cosmos-sun-svg[data-focus-part="mi"] .cosmos-part-mi {
   opacity: 1;
-  transform: scale(1.09);
-  filter: drop-shadow(0 0 8px rgba(200, 138, 40, 0.45));
+}
+
+.cosmos-sun-svg[data-focus-part="mei"] .cosmos-part-mei .cosmos-halo,
+.cosmos-sun-svg[data-focus-part="eshing"] .cosmos-part-eshing .cosmos-halo,
+.cosmos-sun-svg[data-focus-part="nungsit"] .cosmos-part-nungsit .cosmos-halo,
+.cosmos-sun-svg[data-focus-part="leipak"] .cosmos-part-leipak .cosmos-halo {
+  opacity: 0.92;
+}
+
+.cosmos-sun-svg[data-focus-part="atingaa"] .cosmos-part-atingaa path,
+.cosmos-sun-svg[data-focus-part="mi"] .cosmos-part-mi path,
+.cosmos-sun-svg[data-focus-part="mi"] .cosmos-part-mi circle {
+  stroke: var(--accent);
+  stroke-width: 1.6px;
 }
 
 .cosmos-companion {
@@ -2643,7 +2664,7 @@ input {
   font-size: 0.875rem;
   color: var(--text-secondary);
   line-height: 1.55;
-  min-height: 58px;
+  min-height: 108px;
 }
 
 .cosmos-chips {
@@ -2673,7 +2694,6 @@ input {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--text);
-  transform: translateY(-1px);
 }
 
 .cosmos-dot {
@@ -2700,6 +2720,9 @@ input {
     grid-template-columns: 1fr;
     padding: 20px 16px;
     gap: 18px;
+  }
+  .cosmos-caption {
+    min-height: 124px;
   }
   .cosmos-sun-wrap {
     width: 164px;

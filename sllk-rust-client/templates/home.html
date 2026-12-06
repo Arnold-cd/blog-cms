@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=25" />
+  <link rel="stylesheet" href="/styles.css?v=26" />
   <script>
     (function () {
       var mode = "system";
@@ -333,15 +333,19 @@
                 <path d="M119.6 62C123 61.8 125.7 61.7 129.1 61.8C132.6 61.9 132.3 62 135.2 62.4C138 62.9 139 62.9 142.1 63.9C145.2 64.9 147.4 66 149.2 66.8C151.1 67.6 149.9 67.3 150.3 67.7C150.7 68.2 150.7 67.9 151 68.8C151.3 69.7 151.6 70 151.7 71.7C151.7 73.5 151.7 74.8 151.3 76.9C151 79 150.4 80.1 149.9 81.2C149.5 82.3 150.5 82.2 149.2 81.9C148 81.5 146.7 80.6 144.1 79.7C141.4 78.8 140.3 78.3 137.2 77.7C134 77 132.4 76.8 129.7 76.5C127 76.3 126.7 76.4 124.8 76.4C123 76.4 123.8 76.3 121.4 76.5C119 76.8 117.1 77 113.9 77.7C110.8 78.4 109.7 78.8 107 79.7C104.4 80.6 103.1 81.5 101.9 81.9C100.6 82.3 101.7 82.4 101.3 81.6C100.9 80.8 100.5 80 100.1 78.3C99.7 76.7 99.6 75.8 99.5 74C99.5 72.3 99.5 71.7 99.8 70.3C100.1 68.9 100 68.7 101 67.7C101.9 66.7 102 66.7 103.9 65.9C105.7 65.1 107.1 64.6 109.3 63.9C111.6 63.2 111.7 63.2 113.9 62.8C116.2 62.4 116.3 62.2 119.6 62Z" />
               </g>
               <g class="cosmos-part cosmos-part-leipak">
+                <circle class="cosmos-halo" cx="87.2" cy="77.6" r="13.5" stroke="#6d6d25" stroke-width="2" fill="none" />
                 <circle cx="87.2" cy="77.6" r="8.4" fill="#6d6d25" />
               </g>
               <g class="cosmos-part cosmos-part-mei">
+                <circle class="cosmos-halo" cx="164.5" cy="77.4" r="13.5" stroke="#fa0d0c" stroke-width="2" fill="none" />
                 <circle cx="164.5" cy="77.4" r="8.4" fill="#fa0d0c" />
               </g>
               <g class="cosmos-part cosmos-part-nungsit">
+                <circle class="cosmos-halo" cx="87.2" cy="178.0" r="13.5" stroke="#5eeaf2" stroke-width="2" fill="none" />
                 <circle cx="87.2" cy="178.0" r="8.4" fill="#5eeaf2" />
               </g>
               <g class="cosmos-part cosmos-part-eshing">
+                <circle class="cosmos-halo" cx="167.1" cy="178.1" r="13.5" stroke="#0e9afc" stroke-width="2" fill="none" />
                 <circle cx="167.1" cy="178.1" r="8.4" fill="#0e9afc" />
               </g>
               <g class="cosmos-part cosmos-part-mi" fill="currentColor" fill-rule="evenodd">
@@ -667,39 +671,34 @@
       var cosmosCaption = document.getElementById("cosmos-caption");
       var defaultCosmosDesc = cosmosCaption ? cosmosCaption.innerHTML : "";
       var activeCosmosKey = "";
-      document.querySelectorAll("[data-cosmos-key]").forEach(function (chip) {
-        var selectPart = function (key, desc, sticky) {
+      var cosmosChips = document.querySelectorAll("[data-cosmos-key]");
+      function resetCosmosSelection() {
+        activeCosmosKey = "";
+        if (cosmosSvg) cosmosSvg.removeAttribute("data-focus-part");
+        cosmosChips.forEach(function (c) {
+          c.classList.remove("is-active");
+          c.setAttribute("aria-pressed", "false");
+        });
+        if (cosmosCaption) cosmosCaption.innerHTML = defaultCosmosDesc;
+      }
+      cosmosChips.forEach(function (chip) {
+        chip.setAttribute("aria-pressed", "false");
+        chip.addEventListener("click", function () {
           if (!cosmosSvg || !cosmosCaption) return;
-          if (sticky && activeCosmosKey === key) {
-            activeCosmosKey = "";
-            cosmosSvg.removeAttribute("data-focus-part");
-            document.querySelectorAll("[data-cosmos-key]").forEach(function (c) {
-              c.classList.remove("is-active");
-            });
-            cosmosCaption.innerHTML = defaultCosmosDesc;
+          var key = chip.getAttribute("data-cosmos-key") || "";
+          var desc = chip.getAttribute("data-cosmos-desc") || "";
+          if (!key || activeCosmosKey === key) {
+            resetCosmosSelection();
             return;
           }
-          if (sticky) activeCosmosKey = key;
+          activeCosmosKey = key;
           cosmosSvg.setAttribute("data-focus-part", key);
           cosmosCaption.textContent = desc;
-          document.querySelectorAll("[data-cosmos-key]").forEach(function (c) {
-            c.classList.toggle("is-active", c.getAttribute("data-cosmos-key") === key);
+          cosmosChips.forEach(function (c) {
+            var match = c.getAttribute("data-cosmos-key") === key;
+            c.classList.toggle("is-active", match);
+            c.setAttribute("aria-pressed", match ? "true" : "false");
           });
-        };
-        chip.addEventListener("click", function () {
-          selectPart(chip.getAttribute("data-cosmos-key"), chip.getAttribute("data-cosmos-desc"), true);
-        });
-        chip.addEventListener("mouseenter", function () {
-          if (!activeCosmosKey) {
-            cosmosSvg.setAttribute("data-focus-part", chip.getAttribute("data-cosmos-key"));
-            cosmosCaption.textContent = chip.getAttribute("data-cosmos-desc");
-          }
-        });
-        chip.addEventListener("mouseleave", function () {
-          if (!activeCosmosKey) {
-            cosmosSvg.removeAttribute("data-focus-part");
-            cosmosCaption.innerHTML = defaultCosmosDesc;
-          }
         });
       });
 
