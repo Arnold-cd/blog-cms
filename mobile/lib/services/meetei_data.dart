@@ -577,8 +577,8 @@ class MeeteiData {
     MeeteiCharacter(
       codePoint: "U+ABF5",
       char: "꯵",
-      name: "maga (5)",
-      meaning: "Five / Maga (Manga)",
+      name: "manga (5)",
+      meaning: "Five / Manga",
       category: "numeral",
       ipa: "[maŋa]",
       latin: "5",
