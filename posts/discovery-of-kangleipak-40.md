@@ -1,12 +1,11 @@
 ---
 id: "discovery-of-kangleipak-40"
 title: "Discovery of Kangleipak (40)"
-summary: "The Puya – 
-WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and Modern Science (Series 2)"
+summary: "The Puya – WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and Modern Science (Series 2)"
 date: "2026-12-06"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "./images/meetei-puya-200kb-q45.jpg"
+thumbnail: "././images/meetei-puya-200kb-q45.jpg"
 language: "en"
 featured: false
 ---
@@ -259,8 +258,8 @@ The quotation portion writes, the Blending of the God’s wish of creating livin
 and the living beings He created on the Malem(The Earth). This is called LeithakLeikhalon in the ancient archaic words of Kangleipak.
 
 
-# Here in this blending, the Sanamahi or the Samahi Lainingthou and the Santhong 
-Apanpa are the bridge. Sanamahi, Sanamahi Lainingthou and the Santhong 
+# Here in this blending, the Sanamahee or the Sanamahee Lainingthou and the Santhong 
+Apanpa are the bridge. Sanamahee, Sanamahee Lainingthou and the Santhong 
 Apanpa are the same thing in different words. Sanamahee Lainingthou is the sperm 
 in the liquid form Santhong Apanpa (The Whitish liquid coming out the 
 ejaculation).
