@@ -1,12 +1,11 @@
 ---
 id: "the-creation-theory-of-the-meetei-race-of-kangleipak"
 title: "The Creation theory of the Meetei Race of Kangleipak."
-summary: "THE BRAIN WASHING
-(The washing of the Brain of the Meetei Race of Kangleipak)"
+summary: "THE BRAIN WASHING (The washing of the Brain of the Meetei Race of Kangleipak)"
 date: "2026-12-09"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "images/a97f618365645a17161b563db138e30b.jpg"
+thumbnail: "./images/a97f618365645a17161b563db138e30b.jpg"
 language: "en"
 featured: false
 ---
@@ -31,7 +30,7 @@ Meeoina Palhalle |”
 
 
 The above quotation is from the Kanglei Puya, the scripture of the Meetei Race of Kangleipak,
-Wakoklon Heelel Thilel Salai Ama-ilon Pukok. The words/concepts are what the Puya used in about
+WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA. The words/concepts are what the Puya used in about
 1500 years B.C by the Kanglei Meetei Peoples.
 Rough English Translation of the above quotation:
 
