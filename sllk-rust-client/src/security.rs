@@ -185,6 +185,7 @@ pub async fn rate_limit_middleware(
     // Skip rate limiting on lightweight embedded assets
     if path.starts_with("/styles.css")
         || path.starts_with("/reader.js")
+        || path.starts_with("/script_studio.js")
         || path.starts_with("/fonts/")
         || path.starts_with("/assets/")
     {

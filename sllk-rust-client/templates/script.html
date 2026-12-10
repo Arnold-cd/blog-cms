@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=19" />
+  <link rel="stylesheet" href="/styles.css?v=29" />
   <script>
     (function () {
       var mode = "system";
@@ -64,13 +64,19 @@
         <div>
           <div class="eyebrow">U+ABC0..U+ABFF &middot; U+AAE0..U+AAFF</div>
           <h1 class="page-title">Meetei Mayek <em class="ed-hero-em">Linguistic Studio</em></h1>
-          <p class="page-lead">Canonical Unicode alphabet, Pukok Eeyek QWERTY keymap, Cheishing Thiba numerals, and 37-letter Cheitap matrix.</p>
+          <p class="page-lead">Write your name in Meetei Mayek, test your skills in a 60-second challenge, and explore the canonical Unicode alphabet &amp; Pukok Eeyek keymap.</p>
+        </div>
+        <div class="studio-hero-actions">
+          <button type="button" class="btn btn-gold btn-pill" data-jump-tab="name-card">Write Name Card</button>
+          <button type="button" class="btn btn-pill" data-jump-tab="quiz">60s Script Quiz</button>
         </div>
       </div>
     </section>
 
     <div class="studio-tabs" role="tablist" aria-label="Linguistic Studio sections">
-      <button type="button" class="studio-tab is-active" data-tab="roots">18 Core Roots</button>
+      <button type="button" class="studio-tab studio-tab--highlight is-active" data-tab="name-card">Name Card Generator</button>
+      <button type="button" class="studio-tab studio-tab--highlight" data-tab="quiz">60s Script Quiz</button>
+      <button type="button" class="studio-tab" data-tab="roots">18 Core Roots</button>
       <button type="button" class="studio-tab" data-tab="lom">9 Lom Consonants</button>
       <button type="button" class="studio-tab" data-tab="lolsum">10 Lolsum</button>
       <button type="button" class="studio-tab" data-tab="cheitap">9 Cheitap &amp; Marks</button>
@@ -80,8 +86,116 @@
       <button type="button" class="studio-tab" data-tab="extensions">Extensions</button>
     </div>
 
+    <!-- A. Shareable Name Card Generator -->
+    <section class="studio-panel is-active" data-panel="name-card">
+      <div class="namecard-grid">
+        <div class="namecard-controls">
+          <div class="eyebrow" style="margin-bottom:6px;">Free Shareable Heritage Card</div>
+          <h2 style="margin:0 0 8px;font-family:var(--font-serif);font-size:1.5rem;">Write Your Name in Meetei Mayek</h2>
+          <p style="margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary);">
+            Type your name or a Manipuri phrase to generate a custom 1080&times;1080 card ready for WhatsApp Status, Instagram, or Facebook.
+          </p>
+
+          <label class="nc-label" for="nc-name-input">Your Name or Text</label>
+          <input id="nc-name-input" type="text" maxlength="40" class="search-input nc-input" value="" placeholder="Type your name (e.g. Sanatomba, Thoibi)..." />
+
+          <div class="nc-presets">
+            <span style="font-size:0.78rem;color:var(--text-muted);">Try:</span>
+            <button type="button" class="amount-chip" data-nc-preset="Sanatomba">Sanatomba</button>
+            <button type="button" class="amount-chip" data-nc-preset="Thoibi">Thoibi</button>
+            <button type="button" class="amount-chip" data-nc-preset="Kangleipak">Kangleipak</button>
+            <button type="button" class="amount-chip" data-nc-preset="Imphal">Imphal</button>
+          </div>
+
+          <label class="nc-label" for="nc-subtitle-input" style="margin-top:14px;">Card Tagline</label>
+          <input id="nc-subtitle-input" type="text" maxlength="36" class="search-input nc-input" value="" placeholder="Optional tagline (default: Meetei Mayek Heritage)" />
+
+          <div class="nc-option-row">
+            <div>
+              <div class="nc-label">Card Theme</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="amount-chip is-active" data-nc-theme="obsidian">Obsidian Gold</button>
+                <button type="button" class="amount-chip" data-nc-theme="ivory">Royal Cream</button>
+                <button type="button" class="amount-chip" data-nc-theme="crimson">Sacred Crimson</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="nc-copy-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700;">Pukok Eeyek Calligraphy</div>
+                <div id="nc-pukok-out" class="pukok-font" style="font-size:1.55rem;color:var(--accent);margin-top:4px;line-height:1.3;">...</div>
+              </div>
+              <button type="button" id="nc-copy-pukok" class="btn btn-sm">Copy Pukok</button>
+            </div>
+          </div>
+
+          <div class="nc-actions">
+            <button type="button" id="nc-download-btn" class="btn btn-gold btn-pill">Download Card PNG</button>
+            <button type="button" id="nc-native-share" class="btn btn-pill" style="display:none;">Share Image</button>
+            <a id="nc-wa-share" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill">WhatsApp</a>
+            <a id="nc-fb-share" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill">Facebook</a>
+          </div>
+        </div>
+
+        <div class="namecard-preview-wrap">
+          <canvas id="nc-canvas" width="1080" height="1080" class="namecard-canvas" aria-label="Generated Meetei Mayek Name Card preview"></canvas>
+          <span id="nc-preview-note" style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">Sample preview &middot; Type your name above to customize</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. 60-Second Meetei Mayek Quiz -->
+    <section class="studio-panel" data-panel="quiz">
+      <div class="quiz-shell">
+        <div id="quiz-start-view" class="quiz-card">
+          <div class="quiz-top-meta">
+            <span class="continue-pill" id="quiz-best-badge">10 Questions &middot; 60 Seconds</span>
+          </div>
+          <h2 style="margin:8px 0 6px;font-family:var(--font-serif);font-size:1.65rem;">Meetei Mayek 60-Second Challenge</h2>
+          <p style="margin:0 0 18px;font-size:0.92rem;color:var(--text-secondary);max-width:520px;">
+            Identify 10 letters and Cheishing numerals before the timer runs out, then challenge your friends on WhatsApp or Facebook.
+          </p>
+
+          <div class="nc-label">Choose Challenge Mode</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px;">
+            <button type="button" class="amount-chip is-active" data-quiz-mode="mixed">Mixed (Letters + Numbers)</button>
+            <button type="button" class="amount-chip" data-quiz-mode="roots">18 Core Roots</button>
+            <button type="button" class="amount-chip" data-quiz-mode="numerals">Cheishing Numbers (0&ndash;10)</button>
+          </div>
+
+          <button type="button" id="quiz-start-btn" class="btn btn-gold btn-pill">Start 60s Quiz &rarr;</button>
+        </div>
+
+        <div id="quiz-play-view" class="quiz-card" style="display:none;">
+          <div class="quiz-hud">
+            <span id="quiz-progress">Question 1 / 10</span>
+            <span id="quiz-score-live">Score: 0</span>
+            <span id="quiz-timer" class="quiz-timer">60s</span>
+          </div>
+          <div id="quiz-prompt" class="quiz-prompt">Identify this letter:</div>
+          <div id="quiz-glyph" class="quiz-glyph uni-glyph">ꯀ</div>
+          <div id="quiz-options" class="quiz-options"></div>
+          <div id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="quiz-end-view" class="quiz-card" style="display:none;">
+          <div class="eyebrow">Challenge Complete</div>
+          <h2 id="quiz-final-score" style="margin:6px 0;font-family:var(--font-serif);font-size:2rem;color:var(--accent);">0 / 10</h2>
+          <p id="quiz-final-summary" style="margin:0 0 20px;font-size:0.95rem;color:var(--text-secondary);"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" id="quiz-replay-btn" class="btn btn-gold btn-pill">Play Again</button>
+            <a id="quiz-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill">Challenge on WhatsApp</a>
+            <a id="quiz-share-fb" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill">Share on Facebook</a>
+            <button type="button" id="quiz-copy-result" class="btn btn-pill">Copy Score</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 1. 18 Core Roots -->
-    <section class="studio-panel is-active" data-panel="roots">
+    <section class="studio-panel" data-panel="roots">
       <div class="studio-callouts">
         <div class="studio-callout">
           <h3>The Sacred Eelik (Blood Drop)</h3>
@@ -444,52 +558,18 @@
       }
 
       // Toast helper & click-to-copy
-      var toast = document.getElementById("studio-toast");
-      var toastTimer = null;
-      function showToast(msg) {
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.classList.add("is-shown");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toast.classList.remove("is-shown"); }, 1500);
-      }
-
       document.addEventListener("click", function (ev) {
         var target = ev.target.closest("[data-copy-text]");
         if (!target) return;
         var val = target.getAttribute("data-copy-text");
         if (val && navigator.clipboard) {
           navigator.clipboard.writeText(val).then(function () {
-            showToast("Copied: " + (val.length > 24 ? val.slice(0, 24) + "..." : val));
+            if (window.SLLKStudioToast) {
+              window.SLLKStudioToast("Copied: " + (val.length > 24 ? val.slice(0, 24) + "..." : val));
+            }
           });
         }
       });
-
-      // Tab switching + URL hash sync
-      function activateTab(tabName) {
-        var found = false;
-        document.querySelectorAll(".studio-tab").forEach(function (t) {
-          var match = t.getAttribute("data-tab") === tabName;
-          t.classList.toggle("is-active", match);
-          if (match) found = true;
-        });
-        if (!found) tabName = "roots";
-        document.querySelectorAll(".studio-panel").forEach(function (p) {
-          p.classList.toggle("is-active", p.getAttribute("data-panel") === tabName);
-        });
-      }
-
-      document.querySelectorAll(".studio-tab").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var tab = btn.getAttribute("data-tab");
-          activateTab(tab);
-          try { history.replaceState(null, "", "#" + tab); } catch (e) {}
-        });
-      });
-
-      if (window.location.hash) {
-        activateTab(window.location.hash.slice(1));
-      }
 
       // Cheishing Thiba table filter
       var cheishingInput = document.getElementById("cheishing-search");
@@ -566,5 +646,6 @@
       });
     })();
   </script>
+  <script src="/script_studio.js?v=3" defer></script>
 </body>
 </html>

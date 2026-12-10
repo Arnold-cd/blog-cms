@@ -355,6 +355,19 @@ pub async fn reader_js() -> impl IntoResponse {
     )
 }
 
+pub async fn script_studio_js() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "application/javascript; charset=utf-8"),
+            (
+                CACHE_CONTROL,
+                "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+            ),
+        ],
+        include_str!("../static/script_studio.js"),
+    )
+}
+
 pub async fn donation_qr_png() -> impl IntoResponse {
     (
         [
