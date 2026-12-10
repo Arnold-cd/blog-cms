@@ -64,18 +64,16 @@
         <div>
           <div class="eyebrow">U+ABC0..U+ABFF &middot; U+AAE0..U+AAFF</div>
           <h1 class="page-title">Meetei Mayek <em class="ed-hero-em">Linguistic Studio</em></h1>
-          <p class="page-lead">Write your name in Meetei Mayek, test your skills in a 60-second challenge, and explore the canonical Unicode alphabet &amp; Pukok Eeyek keymap.</p>
+          <p class="page-lead">Test your skills in a 60-second challenge, and explore the canonical Unicode alphabet &amp; Pukok Eeyek keymap.</p>
         </div>
         <div class="studio-hero-actions">
-          <button type="button" class="btn btn-gold btn-pill" data-jump-tab="name-card">Write Name Card</button>
-          <button type="button" class="btn btn-pill" data-jump-tab="quiz">60s Script Quiz</button>
+          <button type="button" class="btn btn-gold btn-pill" data-jump-tab="quiz">60s Script Quiz</button>
         </div>
       </div>
     </section>
 
     <div class="studio-tabs" role="tablist" aria-label="Linguistic Studio sections">
-      <button type="button" class="studio-tab studio-tab--highlight is-active" data-tab="name-card">Name Card Generator</button>
-      <button type="button" class="studio-tab studio-tab--highlight" data-tab="quiz">60s Script Quiz</button>
+      <button type="button" class="studio-tab studio-tab--highlight is-active" data-tab="quiz">60s Script Quiz</button>
       <button type="button" class="studio-tab" data-tab="roots">18 Core Roots</button>
       <button type="button" class="studio-tab" data-tab="lom">9 Lom Consonants</button>
       <button type="button" class="studio-tab" data-tab="lolsum">10 Lolsum</button>
@@ -86,68 +84,8 @@
       <button type="button" class="studio-tab" data-tab="extensions">Extensions</button>
     </div>
 
-    <!-- A. Shareable Name Card Generator -->
-    <section class="studio-panel is-active" data-panel="name-card">
-      <div class="namecard-grid">
-        <div class="namecard-controls">
-          <div class="eyebrow" style="margin-bottom:6px;">Free Shareable Heritage Card</div>
-          <h2 style="margin:0 0 8px;font-family:var(--font-serif);font-size:1.5rem;">Write Your Name in Meetei Mayek</h2>
-          <p style="margin:0 0 16px;font-size:0.9rem;color:var(--text-secondary);">
-            Type your name or a Manipuri phrase to generate a custom 1080&times;1080 card ready for WhatsApp Status, Instagram, or Facebook.
-          </p>
-
-          <label class="nc-label" for="nc-name-input">Your Name or Text</label>
-          <input id="nc-name-input" type="text" maxlength="40" class="search-input nc-input" value="" placeholder="Type your name (e.g. Sanatomba, Thoibi)..." />
-
-          <div class="nc-presets">
-            <span style="font-size:0.78rem;color:var(--text-muted);">Try:</span>
-            <button type="button" class="amount-chip" data-nc-preset="Sanatomba">Sanatomba</button>
-            <button type="button" class="amount-chip" data-nc-preset="Thoibi">Thoibi</button>
-            <button type="button" class="amount-chip" data-nc-preset="Kangleipak">Kangleipak</button>
-            <button type="button" class="amount-chip" data-nc-preset="Imphal">Imphal</button>
-          </div>
-
-          <label class="nc-label" for="nc-subtitle-input" style="margin-top:14px;">Card Tagline</label>
-          <input id="nc-subtitle-input" type="text" maxlength="36" class="search-input nc-input" value="" placeholder="Optional tagline (default: Meetei Mayek Heritage)" />
-
-          <div class="nc-option-row">
-            <div>
-              <div class="nc-label">Card Theme</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="amount-chip is-active" data-nc-theme="obsidian">Obsidian Gold</button>
-                <button type="button" class="amount-chip" data-nc-theme="ivory">Royal Cream</button>
-                <button type="button" class="amount-chip" data-nc-theme="crimson">Sacred Crimson</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="nc-copy-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-              <div>
-                <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700;">Pukok Eeyek Calligraphy</div>
-                <div id="nc-pukok-out" class="pukok-font" style="font-size:1.55rem;color:var(--accent);margin-top:4px;line-height:1.3;">...</div>
-              </div>
-              <button type="button" id="nc-copy-pukok" class="btn btn-sm">Copy Pukok</button>
-            </div>
-          </div>
-
-          <div class="nc-actions">
-            <button type="button" id="nc-download-btn" class="btn btn-gold btn-pill">Download Card PNG</button>
-            <button type="button" id="nc-native-share" class="btn btn-pill" style="display:none;">Share Image</button>
-            <a id="nc-wa-share" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill">WhatsApp</a>
-            <a id="nc-fb-share" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill">Facebook</a>
-          </div>
-        </div>
-
-        <div class="namecard-preview-wrap">
-          <canvas id="nc-canvas" width="1080" height="1080" class="namecard-canvas" aria-label="Generated Meetei Mayek Name Card preview"></canvas>
-          <span id="nc-preview-note" style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">Sample preview &middot; Type your name above to customize</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- B. 60-Second Meetei Mayek Quiz -->
-    <section class="studio-panel" data-panel="quiz">
+    <!-- 60-Second Meetei Mayek Quiz -->
+    <section class="studio-panel is-active" data-panel="quiz">
       <div class="quiz-shell">
         <div id="quiz-start-view" class="quiz-card">
           <div class="quiz-top-meta">
