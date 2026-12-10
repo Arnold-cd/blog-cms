@@ -2,12 +2,11 @@
 id: "the-mathematical-knowledge-of-the-mee-race"
 title: "THE MATHEMATICAL KNOWLEDGE OF THE MEEΤΕΙ RACE."
 summary: "A SHORT HISTORY OF KANGLEIPAK (MANIPUR)
-
 PART - I"
 date: "2026-12-10"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "images/number-systems-chart-200kb-1.jpg"
+thumbnail: "./images/number-systems-chart-200kb-1.jpg"
 language: "en"
 featured: false
 ---
@@ -36,35 +35,22 @@ From this documentary evidence of the Puya (Scripture), it is clear that the Mee
 
 
 
-
-
-Ama             =    1
-
-Tala            =    10
-
-Cha             =    100
-
-Leesing         =    1,000
-
-Leesing Tala    =    10,000
-
-Leecha          =    1,00,000
-
-Leecha Tala     =    10,00,000
-
-Leepun          =    1,00,00,000
-
-Leepun Tala     =    10,00,00,000
-
-Leepot          =    1,00,00,00,000
-
-Leepot Tala     =    10,00,00,00,000
-
-Leekei          =    1,00,00,00,00,000
-
-Leekei Tala     =    10,00,00,00,00,000
-
-Pu Ama          =    1,00,00,00,00,00,000
+| Masing | Number |
+| --- | --- |
+| Ama |               1 |
+|Tala            |    10|
+|Cha             |    100|
+|Leesing         |    1,000|
+|Leesing Tala    |    10,000|
+|Leecha          |    1,00,000|
+|Leecha Tala     |    10,00,000|
+|Leepun          |    1,00,00,000|
+|Leepun Tala     |    10,00,00,000|
+|Leepot          |    1,00,00,00,000|
+|Leepot Tala     |    10,00,00,00,000|
+|Leekei          |    1,00,00,00,00,000|
+|Leekei Tala     |    10,00,00,00,00,000|
+|Pu Ama          |    1,00,00,00,00,00,000|
 
 
 
