@@ -138,7 +138,7 @@ Important personalities who participated in the intense discussion and heated in
 
 The personalities participated in the discussion were of different mindset in matters of scripts (Alphabets) and Puya.
 
-After intense discussion and heated interactions for more than 4 hours, the Puya Meepham selected almost unanimously Wakoklon Heelel Thilel Salai Ama-Ilon Pukok Puya written in 18 alphabets of the ancient Meetei Race of Kangleipak as the Holy and most Ancient Puya (scripture) of the Kanglei ancestors, concluding 23 years old trouble some journey of seeking a Holy Puya (scripture) of the Enlightened Ancestors of Kangleipak.
+After intense discussion and heated interactions for more than 4 hours, the Puya Meepham selected almost unanimously WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA written in 18 alphabets of the ancient Meetei Race of Kangleipak as the Holy and most Ancient Puya (scripture) of the Kanglei ancestors, concluding 23 years old trouble some journey of seeking a Holy Puya (scripture) of the Enlightened Ancestors of Kangleipak.
 
 The most memorable second day in the journey of the indigenous 18 alphabets of Kangleipak happened on 31-12-2009 (Thursday) by releasing a book called (Kangla Warep) at Press Club, Mejorkhul by The Areppa Thiba Thoupuloi Kanglup. The book contains the decisions of the Areppa Thiba Thoupuloi Kanglup accepting 18 indigenous Kanglei Alphabets as the correct alphabets (scripts) of Kangleipak (Manipur), as asserted by some of the expert/custodians of Puyas and by some of the Seven Judges, with a firm decision of the Thoupuloi Kanglup to persuade the Government to accept the decision recommendation of the Areppa Thiba Thoupuloi Kanglup.
 
