@@ -1,7 +1,7 @@
 ---
 id: "discovery-of-kangleipak-9"
 title: "DISCOVERY OF KANGLEIPAK  (9)"
-summary: "WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA"
+summary: "LAINING MEEFAM"
 date: "2026-12-12"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
