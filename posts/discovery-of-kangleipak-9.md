@@ -51,7 +51,7 @@ Ladies' participation representing different organizations: Luwang Leima, Meitra
 
 
 
-Names of organization supported the selection of Wakokion Heelel Thilel Salai Ama Ilol Pukok Puya, participated in the Puyal Meepham on 04-10-2009:
+Names of organization supported the selection of WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA, participated in the Puyal Meepham on 04-10-2009:
 
 1. Kangleipoak Historical and Cultural Research Centre, Sagolband Thangjam Leirak
 
