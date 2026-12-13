@@ -5,7 +5,7 @@ summary: "Discovery of Kangleipak (9)"
 date: "2026-12-12"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "./images/screenshot-2026-12-12-19-41-50-859-com.google.android.apps.docs-edit.jpg"
+thumbnail: "././images/screenshot-2026-12-12-19-41-50-859-com.google.android.apps.docs-edit.jpg"
 language: "en"
 featured: false
 ---
@@ -153,9 +153,9 @@ Composition of the Areppa Thiba Thoupuloi Kanglup:
 
 1. Karam Pakchao, Wangkhei - President
 
-Chabungbam Ibotombi, Tera - Vice-President
+2. Chabungbam Ibotombi, Tera - Vice-President
 
-2. 3. Heikujamcha Ibotombi Khuman, Haobam Marak General Secretary
+3. Heikujamcha Ibotombi Khuman, Haobam Marak General Secretary
 
 4. Pebam Boy, Takhel Leikai Joint Secretary
 
