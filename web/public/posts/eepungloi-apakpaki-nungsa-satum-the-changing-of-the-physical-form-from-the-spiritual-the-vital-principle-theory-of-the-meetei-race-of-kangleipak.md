@@ -1,12 +1,11 @@
 ---
 id: "eepungloi-apakpaki-nungsa-satum-the-changing-of-the-physical-form-from-the-spiritual-the-vital-principle-theory-of-the-meetei-race-of-kangleipak"
 title: "\"Eepungloi Apakpaki Nungsa Satum\" (The changing of the physical form from the spiritual, the vital principle) theory of the Meetei Race of Kangleipak."
-summary: "THE WAKOKLON HEELEL THILEL SALAI AMA - ILON PUKOK and THE MODERN SCIENCE 
-(CHAPTER TWO)"
+summary: "THE WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and THE MODERN SCIENCE (CHAPTER TWO)"
 date: "2026-12-16"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "images/1000223553-200kb.jpg"
+thumbnail: "./images/1000223553-200kb.jpg"
 language: "en"
 featured: false
 ---
