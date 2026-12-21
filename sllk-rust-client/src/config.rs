@@ -19,6 +19,9 @@ pub struct AppConfig {
     pub upi_id: Option<String>,
     pub upi_name: String,
     pub upi_note: String,
+    pub community_upi_id: Option<String>,
+    pub community_upi_name: String,
+    pub community_upi_note: String,
     pub admin_stats_token: Option<String>,
     pub analytics_file: String,
 }
@@ -58,10 +61,15 @@ impl AppConfig {
             .unwrap_or_else(|| "https://sllk.org".to_string())
             .trim_end_matches('/')
             .to_string();
-        let upi_id = get_var("SUPPORT_UPI_ID");
+        let upi_id = get_var("DEVELOPER_UPI_ID").or_else(|| get_var("SUPPORT_UPI_ID"));
         let upi_name =
             get_var("SUPPORT_UPI_NAME").unwrap_or_else(|| "SLLK Cultural Archive".to_string());
         let upi_note = get_var("SUPPORT_UPI_NOTE").unwrap_or_else(|| "Support SLLK".to_string());
+        let community_upi_id = get_var("COMMUNITY_UPI_ID");
+        let community_upi_name =
+            get_var("COMMUNITY_UPI_NAME").unwrap_or_else(|| "SLLK Community Fund".to_string());
+        let community_upi_note =
+            get_var("COMMUNITY_UPI_NOTE").unwrap_or_else(|| "SLLK Community Support".to_string());
         let admin_stats_token = get_var("ADMIN_STATS_TOKEN");
         let analytics_file =
             get_var("ANALYTICS_FILE").unwrap_or_else(|| "data/analytics.json".to_string());
@@ -80,6 +88,9 @@ impl AppConfig {
             upi_id,
             upi_name,
             upi_note,
+            community_upi_id,
+            community_upi_name,
+            community_upi_note,
             admin_stats_token,
             analytics_file,
         }

@@ -75,6 +75,7 @@ async fn main() {
             post(routes::consent_cookie).layer(DefaultBodyLimit::max(4096)),
         )
         .route("/assets/donation-qr.png", get(routes::donation_qr_png))
+        .route("/assets/community-qr.png", get(routes::community_qr_png))
         .route("/assets/og-thumbnail.png", get(routes::og_thumbnail_png))
         .route("/assets/kanglasha.svg", get(routes::kanglasha_svg))
         .route("/assets/kanglasha-mark.svg", get(routes::kanglasha_mark_svg))

@@ -245,7 +245,10 @@ struct SupportTemplate {
     site_title: String,
     site_description: String,
     seo: SeoMeta,
+    upi_id: String,
     upi_pay_url: String,
+    community_upi_id: String,
+    community_upi_pay_url: String,
 }
 
 #[derive(Template)]
@@ -375,6 +378,16 @@ pub async fn donation_qr_png() -> impl IntoResponse {
             (CACHE_CONTROL, "public, max-age=86400"),
         ],
         include_bytes!("../static/donation_qr.png").as_slice(),
+    )
+}
+
+pub async fn community_qr_png() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/png"),
+            (CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        include_bytes!("../static/community_qr.png").as_slice(),
     )
 }
 
@@ -634,6 +647,18 @@ pub async fn support_page(State(state): State<AppState>) -> Response {
     };
 
     let cfg = &state.cms.config;
+    let community_upi_id = cfg.community_upi_id.clone().unwrap_or_default();
+    let community_upi_pay_url = if community_upi_id.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "upi://pay?pa={}&pn={}&tn={}&cu=INR",
+            percent_encode_query(&community_upi_id),
+            percent_encode_query(&cfg.community_upi_name),
+            percent_encode_query(&cfg.community_upi_note),
+        )
+    };
+
     let seo = SeoMeta::from_config(
         cfg,
         "/support",
@@ -648,7 +673,10 @@ pub async fn support_page(State(state): State<AppState>) -> Response {
         site_title: cfg.site_title.clone(),
         site_description: cfg.site_description.clone(),
         seo,
+        upi_id,
         upi_pay_url,
+        community_upi_id,
+        community_upi_pay_url,
     })
 }
 

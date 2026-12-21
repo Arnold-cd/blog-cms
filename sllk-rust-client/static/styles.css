@@ -1248,6 +1248,72 @@ input {
   color: var(--accent);
 }
 
+.support-tabs {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.support-tab {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.support-tab:hover {
+  color: var(--text);
+}
+
+.support-tab.is-active {
+  background: var(--gold-bg);
+  color: var(--gold-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.support-panel {
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.support-panel.is-active {
+  display: flex;
+}
+
+.support-recipient {
+  margin: 0;
+  max-width: 440px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.support-recipient strong {
+  color: var(--text);
+}
+
 .qr-frame {
   background: #ffffff;
   padding: 18px;
