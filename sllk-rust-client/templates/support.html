@@ -111,8 +111,10 @@
           </p>
 
           <div class="support-actions">
-            <a href="/assets/community-qr.png" download="sllk-community-qr.png" class="btn btn-pill">Download Community QR</a>
-            <button type="button" class="btn btn-pill" data-copy-support>Copy Support Link</button>
+            <a href="/assets/community-qr.png" download="sllk-community-qr.png" class="btn btn-pill">Download QR</a>
+            <button type="button" class="btn btn-pill" data-share-support="community">Share</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill" data-wa-support="community">WhatsApp</a>
+            <button type="button" class="btn btn-pill" data-copy-support>Copy Link</button>
           </div>
         </div>
 
@@ -163,8 +165,10 @@
           </div>
 
           <div class="support-actions">
-            <a href="/assets/donation-qr.png" download="sllk-developer-qr.png" class="btn btn-pill">Download Developer QR</a>
-            <button type="button" class="btn btn-pill" data-copy-support>Copy Support Link</button>
+            <a href="/assets/donation-qr.png" download="sllk-developer-qr.png" class="btn btn-pill">Download QR</a>
+            <button type="button" class="btn btn-pill" data-share-support="developer">Share</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-pill" data-wa-support="developer">WhatsApp</a>
+            <button type="button" class="btn btn-pill" data-copy-support>Copy Link</button>
           </div>
         </div>
 
@@ -266,13 +270,50 @@
         activateSupportTab(window.location.hash.slice(1));
       }
 
-      document.querySelectorAll("[data-copy-support]").forEach(function (shareBtn) {
+      function getShareMeta(tab) {
+        var url = window.location.origin + "/support?tab=" + tab;
+        if (tab === "developer") {
+          return {
+            title: "Support SLLK Developer & Hosting",
+            text: "Support SLLK server hosting, domain renewal & app maintenance:",
+            url: url
+          };
+        }
+        return {
+          title: "Support SLLK Community Fund",
+          text: "Support the SLLK Community Fund (articles, Puya digitization & Meetei Mayek preservation):",
+          url: url
+        };
+      }
+
+      document.querySelectorAll("[data-wa-support]").forEach(function (waLink) {
+        var tab = waLink.getAttribute("data-wa-support") || "community";
+        var meta = getShareMeta(tab);
+        waLink.href = "https://wa.me/?text=" + encodeURIComponent(meta.text + " " + meta.url);
+      });
+
+      document.querySelectorAll("[data-share-support]").forEach(function (shareBtn) {
         shareBtn.addEventListener("click", function () {
+          var tab = shareBtn.getAttribute("data-share-support") || currentSupportTab;
+          var meta = getShareMeta(tab);
+          if (navigator.share) {
+            navigator.share(meta).catch(function () {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(meta.url).then(function () {
+              shareBtn.textContent = "Link Copied";
+              setTimeout(function () { shareBtn.textContent = "Share"; }, 1600);
+            });
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-copy-support]").forEach(function (copyBtn) {
+        copyBtn.addEventListener("click", function () {
           if (navigator.clipboard) {
             var shareUrl = window.location.origin + "/support?tab=" + currentSupportTab;
             navigator.clipboard.writeText(shareUrl).then(function () {
-              shareBtn.textContent = "Link Copied";
-              setTimeout(function () { shareBtn.textContent = "Copy Support Link"; }, 1600);
+              copyBtn.textContent = "Link Copied";
+              setTimeout(function () { copyBtn.textContent = "Copy Link"; }, 1600);
             });
           }
         });
