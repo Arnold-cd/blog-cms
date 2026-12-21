@@ -189,6 +189,11 @@ pub struct StatsQuery {
     pub token: String,
 }
 
+#[derive(Deserialize, Default)]
+pub struct SupportQuery {
+    pub tab: Option<String>,
+}
+
 #[derive(Deserialize)]
 pub struct ConsentPayload {
     pub choice: String,
@@ -245,6 +250,7 @@ struct SupportTemplate {
     site_title: String,
     site_description: String,
     seo: SeoMeta,
+    active_tab: String,
     upi_id: String,
     upi_pay_url: String,
     community_upi_id: String,
@@ -398,6 +404,26 @@ pub async fn og_thumbnail_png() -> impl IntoResponse {
             (CACHE_CONTROL, "public, max-age=604800"),
         ],
         include_bytes!("../static/og-thumbnail.png").as_slice(),
+    )
+}
+
+pub async fn og_support_community_png() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/png"),
+            (CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        include_bytes!("../static/og-support-community.png").as_slice(),
+    )
+}
+
+pub async fn og_support_developer_png() -> impl IntoResponse {
+    (
+        [
+            (CONTENT_TYPE, "image/png"),
+            (CACHE_CONTROL, "public, max-age=604800"),
+        ],
+        include_bytes!("../static/og-support-developer.png").as_slice(),
     )
 }
 
@@ -633,7 +659,16 @@ pub async fn api_transliterate(
     Json(TransliterateResponse { meetei, pukok })
 }
 
-pub async fn support_page(State(state): State<AppState>) -> Response {
+pub async fn support_page(
+    State(state): State<AppState>,
+    Query(query): Query<SupportQuery>,
+) -> Response {
+    let active_tab = if query.tab.as_deref() == Some("developer") {
+        "developer".to_string()
+    } else {
+        "community".to_string()
+    };
+
     let upi_id = state.cms.config.upi_id.clone().unwrap_or_default();
     let upi_pay_url = if upi_id.is_empty() {
         String::new()
@@ -659,20 +694,39 @@ pub async fn support_page(State(state): State<AppState>) -> Response {
         )
     };
 
+    let (canonical_path, og_title, og_desc, og_img, og_alt) = if active_tab == "developer" {
+        (
+            "/support?tab=developer",
+            format!("Support Developer & Hosting — {}", cfg.site_title),
+            "Support server hosting, domain renewal, and SLLK app/website maintenance via UPI or Card.".to_string(),
+            Some(format!("{}/assets/og-support-developer.png", cfg.site_url)),
+            format!("{} — Developer & Hosting QR", cfg.site_title),
+        )
+    } else {
+        (
+            "/support?tab=community",
+            format!("Support SLLK Community Fund — {}", cfg.site_title),
+            "Support SLLK articles, Puya digitization, and Meetei Mayek preservation via UPI.".to_string(),
+            Some(format!("{}/assets/og-support-community.png", cfg.site_url)),
+            format!("{} — Community Fund QR", cfg.site_title),
+        )
+    };
+
     let seo = SeoMeta::from_config(
         cfg,
-        "/support",
-        format!("Support SLLK — {}", cfg.site_title),
-        cfg.site_description.clone(),
+        canonical_path,
+        og_title,
+        og_desc,
         "website",
-        None,
-        format!("{} — Support SLLK", cfg.site_title),
+        og_img.as_deref(),
+        og_alt,
         String::new(),
     );
     render_html(SupportTemplate {
         site_title: cfg.site_title.clone(),
         site_description: cfg.site_description.clone(),
         seo,
+        active_tab,
         upi_id,
         upi_pay_url,
         community_upi_id,

@@ -74,12 +74,12 @@
         <p class="support-meetei pukok-font" style="font-size:1.15rem;" title="Meetei Mayek amasung Wareng Sougatpa">mItC myYK amsFQ wJrYQ sOgTp</p>
 
         <div class="support-tabs" role="tablist" aria-label="Support recipient">
-          <button type="button" class="support-tab is-active" role="tab" aria-selected="true" data-support-tab="community">Community Fund</button>
-          <button type="button" class="support-tab" role="tab" aria-selected="false" data-support-tab="developer">Developer / Hosting</button>
+          <button type="button" class="support-tab {% if active_tab == "community" %}is-active{% endif %}" role="tab" aria-selected="{% if active_tab == "community" %}true{% else %}false{% endif %}" data-support-tab="community">Community Fund</button>
+          <button type="button" class="support-tab {% if active_tab == "developer" %}is-active{% endif %}" role="tab" aria-selected="{% if active_tab == "developer" %}true{% else %}false{% endif %}" data-support-tab="developer">Developer / Hosting</button>
         </div>
 
         <!-- Community Fund Panel (Default) -->
-        <div class="support-panel is-active" role="tabpanel" data-support-panel="community">
+        <div class="support-panel {% if active_tab == "community" %}is-active{% endif %}" role="tabpanel" data-support-panel="community">
           <p class="support-recipient">
             Goes directly to the <strong>SLLK Community Fund</strong> &mdash; supporting articles, Puya digitization, and Meetei Mayek preservation.
           </p>
@@ -117,7 +117,7 @@
         </div>
 
         <!-- Developer / Hosting Panel -->
-        <div class="support-panel" role="tabpanel" data-support-panel="developer">
+        <div class="support-panel {% if active_tab == "developer" %}is-active{% endif %}" role="tabpanel" data-support-panel="developer">
           <p class="support-recipient">
             Goes directly to the <strong>Developer</strong> &mdash; supporting server hosting, domain renewal, and app/website maintenance.
           </p>
@@ -242,8 +242,10 @@
         });
       }
 
+      var currentSupportTab = "{{ active_tab }}";
       function activateSupportTab(tab) {
         if (tab !== "community" && tab !== "developer") tab = "community";
+        currentSupportTab = tab;
         document.querySelectorAll("[data-support-tab]").forEach(function (btn) {
           var active = btn.getAttribute("data-support-tab") === tab;
           btn.classList.toggle("is-active", active);
@@ -257,7 +259,7 @@
         btn.addEventListener("click", function () {
           var tab = btn.getAttribute("data-support-tab");
           activateSupportTab(tab);
-          try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+          try { history.replaceState(null, "", "/support?tab=" + tab); } catch (e) {}
         });
       });
       if (window.location.hash === "#developer" || window.location.hash === "#community") {
@@ -267,7 +269,8 @@
       document.querySelectorAll("[data-copy-support]").forEach(function (shareBtn) {
         shareBtn.addEventListener("click", function () {
           if (navigator.clipboard) {
-            navigator.clipboard.writeText(window.location.href).then(function () {
+            var shareUrl = window.location.origin + "/support?tab=" + currentSupportTab;
+            navigator.clipboard.writeText(shareUrl).then(function () {
               shareBtn.textContent = "Link Copied";
               setTimeout(function () { shareBtn.textContent = "Copy Support Link"; }, 1600);
             });

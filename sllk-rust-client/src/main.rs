@@ -77,6 +77,8 @@ async fn main() {
         .route("/assets/donation-qr.png", get(routes::donation_qr_png))
         .route("/assets/community-qr.png", get(routes::community_qr_png))
         .route("/assets/og-thumbnail.png", get(routes::og_thumbnail_png))
+        .route("/assets/og-support-community.png", get(routes::og_support_community_png))
+        .route("/assets/og-support-developer.png", get(routes::og_support_developer_png))
         .route("/assets/kanglasha.svg", get(routes::kanglasha_svg))
         .route("/assets/kanglasha-mark.svg", get(routes::kanglasha_mark_svg))
         .route("/assets/meetei-cosmos.svg", get(routes::meetei_cosmos_svg))
