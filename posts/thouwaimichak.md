@@ -5,7 +5,7 @@ summary: "THE WAKOKLON HEELEL THILEL SALAI AMA - ILON PUKOK and THE MODERN SCIEN
 date: "2026-12-29"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "images/image-200kb-5.jpg"
+thumbnail: "./images/image-200kb-5.jpg"
 language: "en"
 featured: false
 ---
@@ -18,7 +18,7 @@ featured: false
 
 Feature:
 
-http://www.nasa.gov/topics/solarsystem/features/dna-meteorites prt.htm
+[Source-link: NASA](http://www.nasa.gov/topics/solarsystem/features/dna-meteorites)
 
 "NASA Researchers: DNA Building Blocks Can Be Made in Space
 
