@@ -5,7 +5,7 @@ summary: "THE WAKOKLON HEELEL THILEL SALAI AMA - ILON PUKOK and THE MODERN SCIEN
 date: "2026-12-29"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "./images/image-200kb-5.jpg"
+thumbnail: "images/image-200kb-5.jpg"
 language: "en"
 featured: false
 ---
@@ -17,12 +17,9 @@ featured: false
 "Taipang Palpaki Thouwai Pumnamaksi Nongmaton Thaktaki Lakpani (The Extra-Terristrial Origin of Life Theory of the Meetei Race of Kangleipak).
 
 Feature:-
-[1. Science(NASA): DNA Building Blocks Can Be Made in Space](https://science.nasa.gov/svs/dna-building-blocks-can-be-made-in-space/)
--
-[2. Astrobiology(NASA): NASA Research Shows DNA Building Blocks Can Be Made in Space](https://astrobiology.nasa.gov/news/nasa-research-shows-dna-building-blocks-can-be-made-in-space/)
--
-[3. Old Link: NASA](http://www.nasa.gov/topics/solarsystem/features/dna-meteorites)
--
+>[1. Science(NASA): DNA Building Blocks Can Be Made in Space](https://science.nasa.gov/svs/dna-building-blocks-can-be-made-in-space/)
+>[2. Astrobiology(NASA): NASA Research Shows DNA Building Blocks Can Be Made in Space](https://astrobiology.nasa.gov/news/nasa-research-shows-dna-building-blocks-can-be-made-in-space/)
+>[3. Old Link: NASA](http://www.nasa.gov/topics/solarsystem/features/dna-meteorites)
 
 "NASA Researchers: DNA Building Blocks Can Be Made in Space
 
