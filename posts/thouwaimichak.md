@@ -16,10 +16,10 @@ featured: false
 
 "Taipang Palpaki Thouwai Pumnamaksi Nongmaton Thaktaki Lakpani (The Extra-Terristrial Origin of Life Theory of the Meetei Race of Kangleipak).
 
-Feature:-
->[1. Science(NASA): DNA Building Blocks Can Be Made in Space](https://science.nasa.gov/svs/dna-building-blocks-can-be-made-in-space/)
->[2. Astrobiology(NASA): NASA Research Shows DNA Building Blocks Can Be Made in Space](https://astrobiology.nasa.gov/news/nasa-research-shows-dna-building-blocks-can-be-made-in-space/)
->[3. Old Link: NASA](http://www.nasa.gov/topics/solarsystem/features/dna-meteorites)
+Feature:
+- [1. Science(NASA): DNA Building Blocks Can Be Made in Space](https://science.nasa.gov/svs/dna-building-blocks-can-be-made-in-space/) 
+- [2. Astrobiology(NASA): NASA Research Shows DNA Building Blocks Can Be Made in Space](https://astrobiology.nasa.gov/news/nasa-research-shows-dna-building-blocks-can-be-made-in-space/)
+- [3. Old Link: NASA](http://www.nasa.gov/topics/solarsystem/features/dna-meteorites)
 
 "NASA Researchers: DNA Building Blocks Can Be Made in Space
 
