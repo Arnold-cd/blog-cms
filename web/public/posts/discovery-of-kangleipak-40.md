@@ -5,7 +5,7 @@ summary: "The Puya – WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and Mo
 date: "2026-12-06"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "././images/meetei-puya-200kb-q45.jpg"
+thumbnail: "./././images/meetei-puya-200kb-q45.jpg"
 language: "en"
 featured: false
 ---
@@ -47,7 +47,7 @@ intercourse.
 
 
 
-# Please note the last line of thequotation above and please note,particularly, the life-span of thesperm, two to three days “after the sexual intercourse” in the body of the woman partner.
+## Please note the last line of thequotation above and please note,particularly, the life-span of thesperm, two to three days “after the sexual intercourse” in the body of the woman partner.
 
 
 The above facts/knowledges of the sperm of the modern science of the west is the exact 
