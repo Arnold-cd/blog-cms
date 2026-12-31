@@ -1,12 +1,11 @@
 ---
 id: "meesemlon-amasung-thouwai-panba-pumnamak-semba-the-creation-of-man-and-the-evolutionary-theory-of-life"
 title: "Meesemlon Amasung Thouwai Panba Pumnamak Semba (The Creation of Man and the Evolutionary Theory of life)"
-summary: "THE WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and THE MODERN SCIENCE
-( CHAPTER THREE )"
+summary: "THE WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA and THE MODERN SCIENCE ( CHAPTER THREE )"
 date: "2026-12-19"
 author: "Wangkhemcha Chingtamlen"
 category: "Philosophy"
-thumbnail: "images/1000224186-200kb.jpg"
+thumbnail: "./images/1000224186-200kb.jpg"
 language: "en"
 featured: false
 ---
@@ -26,7 +25,7 @@ In the Puya, WAKOKLON HEELEL THILEL SAALAI AMA-EELON PUKOK PUYA, which was burnt
 
 > Laipaoki Matung-inna | Palli Nangki Nathou Nangam Taipang Meepu Sapa Houlo Haina Takpile || Atuki Matung-inna Mapalina Mee Sapa Houkhale || Ahanpata Mapali Sana Mahina Sapa Potlam Atupu Katsille || Hekna Oipa Yakhite || Mapapungna Mathouwaipu Haptuna | Mamingtapu Thontuna | Namu-Mitam Nga Haina Koutuna Laicha Eelon-Nungta Thathokle ||o|| Asum touna mathang mathang salakpata | Soina-Khannakhituna | Eekon Konpata Salalel Sitapaki Paotak Matung-inna Sapataki Mee Oina Leptuna Mapapungta Katsille || Mapapungna MityengSankhei Tallakle- (Pali Eepung-ngo‡ Eechana Salipa Namu Taipang Meeti | Khakpa ne khakpaki Eeyekne (!) || "
 
-# Puya: Rough english translation of the above quotation from the
+### Puya: Rough english translation of the above quotation from the
 
 "Living like this, His son became manhood. His father told to his son in softvoice-(My sonį Konsen Tulei Senpa ‡ In pursuance to the voice from space, start your duty to create man; accordingly his son began to create man. For the first time his son Sanamahi put before (his father) what he created, easily it cannot be (a man); his father gave soul to what His son created, giving name as Nammu Mitam Nga was sent to the water. Like this Sana Mahi created many things, everything was different (wrong) from (a man). At last Sana Mahee created man according to the advice of His father, put it before his Father. His father examined (what Sana Mahee has created) and told his son- My son į the man (what you have created) is the End (of creation of living beings), and symbol of End is (i)"
 
